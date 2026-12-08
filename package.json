@@ -1,0 +1,35 @@
+{
+  "name": "wxt-vue-starter",
+  "version": "0.0.0",
+  "private": true,
+  "description": "manifest.json description",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "dev:firefox": "wxt -b firefox",
+    "build": "wxt build",
+    "build:firefox": "wxt build -b firefox",
+    "zip": "wxt zip",
+    "zip:firefox": "wxt zip -b firefox",
+    "compile": "vue-tsc --noEmit",
+    "postinstall": "wxt prepare"
+  },
+  "dependencies": {
+    "@dagrejs/dagre": "^3.1.4",
+    "@vue-flow/core": "^1.48.2",
+    "jsonrepair": "^3.15.0",
+    "vue": "^3.5.29"
+  },
+  "devDependencies": {
+    "@types/dagre": "^0.7.54",
+    "@wxt-dev/module-vue": "^1.0.3",
+    "typescript": "^5.9.3",
+    "vite": "^8.1.5",
+    "vue-tsc": "^3.2.5",
+    "web-ext": "^10.5.0",
+    "wxt": "^0.21.3"
+  },
+  "allowScripts": {
+    "vue-demi@0.14.10": true
+  }
+}
