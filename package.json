@@ -5,6 +5,8 @@
   "description": "manifest.json description",
   "type": "module",
   "scripts": {
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
     "dev": "wxt",
     "dev:firefox": "wxt -b firefox",
     "build": "wxt build",
