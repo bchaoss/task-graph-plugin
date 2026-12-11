@@ -213,16 +213,18 @@ function drillDownStep(stepTitle: string) {
   margin: 12px 0;
   overflow: hidden;
   font-family: system-ui, -apple-system, sans-serif;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 6%);
 }
+
 .tg-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 10px 14px;
-  background: #ffffff;
+  background: #fff;
   border-bottom: 1px solid #e2e8f0;
 }
+
 .tg-title {
   font-weight: 600;
   font-size: 14px;
@@ -231,6 +233,7 @@ function drillDownStep(stepTitle: string) {
   align-items: center;
   gap: 8px;
 }
+
 .tg-badge {
   font-size: 11px;
   background: #e0f2fe;
@@ -238,6 +241,7 @@ function drillDownStep(stepTitle: string) {
   padding: 2px 6px;
   border-radius: 99px;
 }
+
 .tg-btn-ghost {
   font-size: 12px;
   color: #64748b;
@@ -247,29 +251,35 @@ function drillDownStep(stepTitle: string) {
   padding: 4px 8px;
   cursor: pointer;
 }
+
 .tg-btn-ghost:hover {
   background: #f1f5f9;
 }
+
 .tg-canvas {
   width: 100%;
   height: 440px;
   background: #f8fafc;
 }
+
 .tg-node-card {
   text-align: left;
   color: #1e293b;
 }
+
 .tg-node-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;
 }
+
 .tg-node-tag {
   font-size: 10px;
   font-weight: 600;
   color: #475569;
 }
+
 .tg-drill-btn {
   font-size: 10px;
   background: #f1f5f9;
@@ -279,51 +289,59 @@ function drillDownStep(stepTitle: string) {
   cursor: pointer;
   color: #334155;
 }
+
 .tg-drill-btn:hover {
   background: #e2e8f0;
 }
+
 .tg-node-title {
   font-weight: 700;
   font-size: 12px;
   margin-bottom: 3px;
   line-height: 1.3;
 }
+
 .tg-node-desc {
   font-size: 10px;
   color: #64748b;
   line-height: 1.3;
 }
+
 .tg-options {
   margin-top: 6px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
+
 .tg-opt-btn {
   font-size: 10px;
   text-align: left;
   padding: 4px 6px;
   border-radius: 4px;
   border: 1px solid #93c5fd;
-  background: #ffffff;
+  background: #fff;
   color: #1d4ed8;
   cursor: pointer;
   transition: all 0.15s;
 }
+
 .tg-opt-btn:hover {
   background: #dbeafe;
 }
+
 .tg-opt-btn.active {
   background: #2563eb;
-  color: #ffffff;
+  color: #fff;
   border-color: #2563eb;
   font-weight: 600;
 }
+
 .tg-footer {
   padding: 8px 14px;
   font-size: 11px;
   color: #64748b;
-  background: #ffffff;
+  background: #fff;
   border-top: 1px solid #e2e8f0;
 }
 </style>

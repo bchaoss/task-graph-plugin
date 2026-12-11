@@ -38,28 +38,33 @@ function openChatGPT() {
   padding: 16px;
   font-family: system-ui, -apple-system, sans-serif;
   color: #1e293b;
-  background: #ffffff;
+  background: #fff;
 }
+
 .header {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
+
 .logo {
   font-size: 20px;
 }
+
 h2 {
   margin: 0;
   font-size: 15px;
   font-weight: 700;
 }
+
 .desc {
   font-size: 12px;
   color: #64748b;
   line-height: 1.4;
-  margin: 0 0 12px 0;
+  margin: 0 0 12px;
 }
+
 .steps {
   background: #f8fafc;
   border: 1px solid #e2e8f0;
@@ -70,21 +75,24 @@ h2 {
   flex-direction: column;
   gap: 6px;
 }
+
 .step-item {
   font-size: 12px;
   color: #334155;
 }
+
 .cta-btn {
   width: 100%;
   padding: 8px 12px;
   background: #2563eb;
-  color: #ffffff;
+  color: #fff;
   border: none;
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
 }
+
 .cta-btn:hover {
   background: #1d4ed8;
 }

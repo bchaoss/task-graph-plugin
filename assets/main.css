@@ -2,6 +2,7 @@
   box-sizing: border-box;
 }
 
+/* stylelint-disable-next-line selector-class-pattern */
 .vue-flow__edge-textbg {
-  fill: #ffffff;
+  fill: #fff;
 }
