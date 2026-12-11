@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { browser } from 'wxt/browser'
+
 function openChatGPT() {
-  chrome.tabs.create({ url: 'https://chatgpt.com' })
+  browser.tabs.create({ url: 'https://chatgpt.com' })
 }
 </script>
 

@@ -52,15 +52,14 @@ function watchCodeBlockUntilComplete(
   codeEl: HTMLElement,
   ctx: any,
 ) {
-  let timer: ReturnType<typeof setTimeout>
   let lastText = ''
 
   const checkAndMount = async () => {
-    const rawText = codeEl.innerText.trim()
+    const rawText = (codeEl.textContent ?? '').trim()
 
     if (rawText !== lastText || !rawText.endsWith('}')) {
       lastText = rawText
-      timer = setTimeout(checkAndMount, 800)
+      setTimeout(checkAndMount, 800)
       return
     }
 
@@ -96,10 +95,10 @@ function watchCodeBlockUntilComplete(
 
       ui.mount()
     }
-    catch (err) {
-      timer = setTimeout(checkAndMount, 1000)
+    catch {
+      setTimeout(checkAndMount, 1000)
     }
   }
 
-  timer = setTimeout(checkAndMount, 800)
+  setTimeout(checkAndMount, 800)
 }

@@ -14,8 +14,8 @@ const props = defineProps<{
 }>()
 
 const { fitView } = useVueFlow()
-const nodes = ref<Node[]>([])
-const edges = ref<Edge[]>([])
+const nodes = shallowRef<Node[]>([])
+const edges = shallowRef<Edge[]>([])
 
 const selectedPaths = ref<Record<string, string>>({})
 
@@ -77,11 +77,14 @@ function buildAndLayoutGraph() {
 
   dagre.layout(g)
 
-  nodes.value = rawNodes.map((item) => {
+  const layoutNodes: Node[] = rawNodes.map((item): Node => {
     const pos = g.node(item.id)
     return {
       id: item.id,
-      position: { x: pos.x - 100, y: pos.y - 42 },
+      position: {
+        x: pos.x - 100,
+        y: pos.y - 42,
+      },
       sourcePosition: Position.Bottom,
       targetPosition: Position.Top,
       data: item,
@@ -89,14 +92,19 @@ function buildAndLayoutGraph() {
         width: '200px',
         padding: '10px',
         borderRadius: '8px',
-        border: item.type === 'decision' ? '2px solid #3b82f6' : '1px solid #cbd5e1',
-        background: item.type === 'decision' ? '#eff6ff' : '#ffffff',
+        border: item.type === 'decision'
+          ? '2px solid #3b82f6'
+          : '1px solid #cbd5e1',
+        background: item.type === 'decision'
+          ? '#eff6ff'
+          : '#ffffff',
         fontSize: '12px',
         cursor: 'pointer',
       },
     }
   })
 
+  nodes.value = layoutNodes
   edges.value = tempEdges
 
   setTimeout(fitView, 50, { padding: 0.15 })
