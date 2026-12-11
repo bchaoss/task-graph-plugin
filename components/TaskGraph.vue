@@ -121,6 +121,7 @@ function selectOption(nodeId: string, nextId: string) {
 function drillDownStep(stepTitle: string) {
   const promptInput = document.querySelector('#prompt-textarea') as HTMLElement
   if (!promptInput) {
+    // eslint-disable-next-line no-alert
     alert('ChatGPT input field not found. Please copy the follow-up prompt manually.')
     return
   }
