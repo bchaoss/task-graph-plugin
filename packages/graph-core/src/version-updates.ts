@@ -9,7 +9,7 @@ function stableValue(value: unknown): string {
     const record = value as Record<string, unknown>
     return `{${Object.keys(record).sort().map(key => `${JSON.stringify(key)}:${stableValue(record[key])}`).join(',')}}`
   }
-  return JSON.stringify(value)
+  return JSON.stringify(value) ?? String(value)
 }
 
 function canonicalExpression(expression: DependencyExpression): unknown {
