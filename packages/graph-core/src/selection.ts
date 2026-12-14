@@ -224,6 +224,9 @@ export function updateSelection(
   current: Selection,
   changes: { selected_node_ids?: string[], or_choices?: OrChoice[] },
 ): Selection {
+  if (current.task_graph_id !== graph.id)
+    throw new Error('A Selection update must use its owning Task Graph.')
+
   const selectedNodeIds = changes.selected_node_ids ?? current.selected_node_ids
   const orChoices = changes.or_choices ?? current.or_choices
   const pathChanged = !sameSet(current.selected_node_ids, selectedNodeIds, value => value)
