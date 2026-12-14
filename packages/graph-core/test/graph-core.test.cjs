@@ -143,10 +143,27 @@ test('validates selection graph identity, inferred nodes, and OR choices', () =>
   assert.equal(core.validateSelection(value, selection({ task_graph_id: 'other' })).valid, false)
 })
 
+test('rejects duplicate OR choices and unknown selected nodes', () => {
+  const value = graph([node('a'), node('b'), node('target', [orExpression()])])
+  const duplicate = selection({ selected_node_ids: ['target'], or_choices: [branchChoice('a'), branchChoice('b')] })
+  const unknown = selection({ selected_node_ids: ['missing'] })
+  assert.ok(core.validateSelection(value, duplicate).issues.some(issue => issue.code === 'selection.duplicate_or_choice'))
+  assert.ok(core.validateSelection(value, unknown).issues.some(issue => issue.code === 'selection.unknown_node'))
+})
+
 test('validates selected and inferred overlap', () => {
   const value = graph([node('a')])
   const result = core.validateSelection(value, selection({ selected_node_ids: ['a'], inferred_node_ids: ['a'] }))
   assert.ok(result.issues.some(issue => issue.code === 'selection.selected_inferred_overlap'))
+})
+
+test('increments selection version when an OR branch changes', () => {
+  const value = graph([node('a'), node('b'), node('target', [orExpression()])])
+  const initial = selection({ selected_node_ids: ['target'], or_choices: [branchChoice('a')] })
+  const updated = core.updateSelection(value, initial, { or_choices: [branchChoice('b')] })
+  assert.equal(updated.version, 2)
+  assert.deepEqual(updated.or_choices, [branchChoice('b')])
+  assert.deepEqual(updated.inferred_node_ids, ['b'])
 })
 
 test('creates and updates selections with version semantics', () => {
@@ -198,6 +215,15 @@ test('does not authorize an invalid selection for local execution', () => {
   const invalid = selection({ selected_node_ids: ['b'] })
   const result = core.confirmExecution(value, invalid, 'local')
   assert.equal(result.confirmed, false)
+})
+
+test('allows local confirmation of an executable subset in a partial selection', () => {
+  const value = graph([node('independent'), node('a'), node('b'), node('target', [orExpression()])])
+  const partial = selection({ selected_node_ids: ['independent', 'target'] })
+  const result = core.confirmExecution(value, partial, 'local')
+  assert.equal(result.confirmed, true)
+  assert.equal(core.getExecutionEligibility(value, result.selection).locally_executable, true)
+  assert.equal(core.getExecutionEligibility(value, result.selection).globally_executable, false)
 })
 
 test('confirms local and global scopes independently and binds both versions', () => {
@@ -283,6 +309,20 @@ test('validates the Protocol conditional-path example end to end', () => {
   const eligibility = core.getExecutionEligibility(fixture.task_graph, fixture.selection)
   assert.equal(eligibility.globally_executable, true)
   assert.deepEqual(new Set(fixture.selection.inferred_node_ids), new Set(['prepare', 'deploy-cloud']))
+})
+
+test('accepts valid recommendation references without treating them as user choices', () => {
+  const value = graph([node('a'), node('b'), node('target', [orExpression()])], {
+    recommendations: [{
+      id: 'route-a',
+      node_ids: ['a', 'target'],
+      or_choices: [branchChoice('a')],
+    }],
+  })
+  const document = { protocol_version: '1.0.0', task_graph: value, selection: selection() }
+  assert.equal(core.validateTaskGraphDocument(document).valid, true)
+  assert.deepEqual(document.selection.selected_node_ids, [])
+  assert.deepEqual(document.selection.or_choices, [])
 })
 
 test('rejects invalid recommendation node and OR references', () => {
