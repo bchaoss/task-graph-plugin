@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Edge, Node } from '@vue-flow/core'
-import type { TaskGraphData } from '../types/task-graph'
+import type { TaskGraphData } from '../../../protocol/src/task-graph'
 import dagre from '@dagrejs/dagre'
 import { Position, useVueFlow, VueFlow } from '@vue-flow/core'
 import { ref, shallowRef, watchEffect } from 'vue'
