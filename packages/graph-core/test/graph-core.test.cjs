@@ -230,6 +230,14 @@ test('invalidates both confirmations after graph or selection version changes', 
   assert.equal(selectionChanged.execution_confirmation, undefined)
 })
 
+test('invalidates confirmations when selection is recalculated against a new graph version', () => {
+  const value = graph([node('a')])
+  const confirmed = core.confirmExecution(value, selection({ selected_node_ids: ['a'] }), 'global').selection
+  const updated = core.updateSelection({ ...value, version: 2 }, confirmed, { selected_node_ids: ['a'] })
+  assert.equal(updated.version, 1)
+  assert.equal(updated.execution_confirmation, undefined)
+})
+
 test('does not bump graph version for presentation or recommendation changes', () => {
   const value = graph([node('a')])
   const presentation = core.applyTaskGraphUpdate(value, { ...value, presentation: { x: 1 } }, selection())
