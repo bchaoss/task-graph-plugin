@@ -4,7 +4,7 @@ Graph Core implements pure graph operations and Protocol v1 semantic rules. It i
 
 ## Public API
 
-`validateTaskGraph` checks unique node IDs, dependency references, expression and branch ID uniqueness, and cycles. `validateTaskGraphDocument` additionally validates Selection consistency, Recommendation references, and execution-confirmation bindings.
+`validateTaskGraph` checks unique node IDs, dependency references, expression and branch ID uniqueness, and cycles. `validateTaskGraphDocument` additionally validates Selection consistency, Recommendation references, and execution-confirmation bindings. These functions perform semantic validation on typed Protocol data; validate incoming document shape against the Protocol JSON Schema separately.
 
 `deriveEdges` returns a renderer-friendly edge projection. The dependency expressions remain the only source of dependency truth.
 
