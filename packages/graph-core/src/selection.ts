@@ -230,6 +230,11 @@ export function updateSelection(
     || !sameSet(current.or_choices, orChoices, value => JSON.stringify([value.task_node_id, value.expression_id, value.branch_id]))
   const calculation = calculateSelection(graph, selectedNodeIds, orChoices)
   const { execution_confirmation: confirmation, ...selectionWithoutConfirmation } = current
+  const confirmationIsCurrent = confirmation
+    && Object.values(confirmation).every(binding =>
+      binding.task_graph_version === graph.version
+      && binding.selection_version === current.version,
+    )
   return {
     ...selectionWithoutConfirmation,
     task_graph_id: graph.id,
@@ -237,6 +242,6 @@ export function updateSelection(
     selected_node_ids: [...selectedNodeIds],
     inferred_node_ids: calculation.inferred_node_ids,
     or_choices: [...orChoices],
-    ...(pathChanged || !confirmation ? {} : { execution_confirmation: confirmation }),
+    ...(!pathChanged && confirmationIsCurrent ? { execution_confirmation: confirmation } : {}),
   }
 }
