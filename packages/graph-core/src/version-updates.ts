@@ -54,6 +54,8 @@ export interface TaskGraphUpdateResult {
 export function applyTaskGraphUpdate(current: TaskGraph, updated: TaskGraph, selection: Selection): TaskGraphUpdateResult {
   if (current.id !== updated.id)
     throw new Error('A Task Graph update cannot change the graph ID.')
+  if (selection.task_graph_id !== current.id)
+    throw new Error('A Task Graph update must use its owning Selection.')
   const semanticChange = stableValue(semanticSnapshot(current)) !== stableValue(semanticSnapshot(updated))
   const taskGraph = { ...updated, version: semanticChange ? current.version + 1 : current.version }
   if (!semanticChange)
