@@ -1,0 +1,80 @@
+{
+  "protocol_version": "1.0.0",
+  "task_graph": {
+    "id": "deployment-plan",
+    "version": 1,
+    "title": "Deploy an application",
+    "nodes": [
+      {
+        "id": "prepare",
+        "type": "task",
+        "title": "Prepare the application",
+        "description": "Prepare the application for deployment."
+      },
+      {
+        "id": "deploy-cloud",
+        "type": "task",
+        "title": "Deploy to a cloud platform",
+        "description": "Deploy using a managed cloud platform.",
+        "requires": [{ "node_id": "prepare" }]
+      },
+      {
+        "id": "deploy-self-hosted",
+        "type": "task",
+        "title": "Deploy to a self-hosted server",
+        "description": "Deploy and configure a self-hosted server.",
+        "requires": [{ "node_id": "prepare" }]
+      },
+      {
+        "id": "verify",
+        "type": "task",
+        "title": "Verify the deployment",
+        "description": "Check that the deployed application works.",
+        "requires": [
+          {
+            "expression_id": "deployment-method",
+            "any_of": [
+              {
+                "branch_id": "cloud",
+                "requires": [{ "node_id": "deploy-cloud" }]
+              },
+              {
+                "branch_id": "self-hosted",
+                "requires": [{ "node_id": "deploy-self-hosted" }]
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "recommendations": [
+      {
+        "id": "recommended-cloud-path",
+        "title": "Use managed hosting",
+        "description": "A lower-maintenance deployment route.",
+        "node_ids": ["prepare", "deploy-cloud", "verify"],
+        "or_choices": [
+          {
+            "task_node_id": "verify",
+            "expression_id": "deployment-method",
+            "branch_id": "cloud"
+          }
+        ],
+        "rationale": "This route avoids server maintenance."
+      }
+    ]
+  },
+  "selection": {
+    "task_graph_id": "deployment-plan",
+    "version": 1,
+    "selected_node_ids": ["verify"],
+    "inferred_node_ids": ["prepare", "deploy-cloud"],
+    "or_choices": [
+      {
+        "task_node_id": "verify",
+        "expression_id": "deployment-method",
+        "branch_id": "cloud"
+      }
+    ]
+  }
+}
