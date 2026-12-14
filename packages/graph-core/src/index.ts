@@ -1,8 +1,16 @@
-export {
-  validateTaskGraph,
-} from './validate-task-graph'
-export type {
-  GraphValidationIssue,
-  GraphValidationIssueCode,
-  GraphValidationResult,
-} from './validate-task-graph'
+export { confirmExecution, validateExecutionConfirmation, validateExecutionConfirmations } from './confirmation'
+export type { ConfirmationResult, ExecutionScope } from './confirmation'
+export { deriveEdges } from './derive-edges'
+export type { DerivedEdge } from './derive-edges'
+export { evaluateNodeDependencies } from './dependency-evaluation'
+export type { DependencyEvaluation } from './dependency-evaluation'
+export { getExecutionEligibility } from './executability'
+export type { ExecutionEligibility } from './executability'
+export { calculateSelection, createSelection, updateSelection, validateSelection } from './selection'
+export type { SelectionCalculation, SelectionIssue, SelectionValidation, UnresolvedOrChoice } from './selection'
+export { applyTaskGraphUpdate } from './version-updates'
+export type { TaskGraphUpdateResult } from './version-updates'
+export { validateTaskGraph } from './validate-task-graph'
+export type { GraphValidationIssue, GraphValidationIssueCode, GraphValidationResult } from './validate-task-graph'
+export { validateTaskGraphDocument } from './validate-document'
+export type { DocumentValidationIssue, DocumentValidationResult } from './validate-document'
