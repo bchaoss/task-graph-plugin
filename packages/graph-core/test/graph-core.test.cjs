@@ -97,6 +97,9 @@ test('evaluates nested AND/OR expressions', () => {
   const choice = { task_node_id: 'target', expression_id: 'outer', branch_id: 'ab' }
   assert.equal(core.evaluateNodeDependencies(value, 'target', ['a', 'b'], [choice]).satisfied, true)
   assert.equal(core.evaluateNodeDependencies(value, 'target', ['a'], [choice]).satisfied, false)
+  const alternateChoice = { task_node_id: 'target', expression_id: 'outer', branch_id: 'cd' }
+  assert.equal(core.evaluateNodeDependencies(value, 'target', ['c', 'd'], [alternateChoice]).satisfied, true)
+  assert.equal(core.evaluateNodeDependencies(value, 'target', ['c'], [alternateChoice]).satisfied, false)
 })
 
 test('evaluates A AND (B OR D) without choosing an OR branch implicitly', () => {
