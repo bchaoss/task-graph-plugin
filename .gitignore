@@ -17,6 +17,7 @@ web-ext.config.ts
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+.markdownlint-cli2.jsonc
 .idea
 .DS_Store
 *.suo
