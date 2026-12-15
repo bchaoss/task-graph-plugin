@@ -14,7 +14,7 @@ A document contains a `protocol_version`, one `task_graph`, and its current `sel
 
 ## Task node semantics
 
-`id`, `title`, and `description` are required. `type` is optional and remains an open string; unknown types carry no special behavior in v1. `extensions` carries execution-related details without adding protocol-defined fields, while `presentation` carries display-only data. Changes to task meaning, including execution-relevant extension data, increment the Task Graph version; presentation-only changes do not.
+`id`, `title`, and `description` are required. `type` is optional and remains an open string; unknown types carry no special behavior. `extensions` carries execution-related details without adding protocol-defined fields, while `presentation` carries display-only data. Changes to task meaning, including execution-relevant extension data, increment the Task Graph version; presentation-only changes do not.
 
 ## Recommendation semantics
 
@@ -41,7 +41,7 @@ The Protocol uses the numeric `MAJOR.MINOR.PATCH` form of SemVer. The initial ve
 
 Task Graph and Selection use independent positive integer versions, initially `1`. Changes to task meaning, graph structure, or dependencies increment the Task Graph version. Presentation-only changes do not. Changes to the user's selected path increment the Selection version. Returning to a previous selection still increments the version.
 
-Any change to either bound version invalidates both execution confirmations. Global and local confirmations may coexist and each stores both bound versions. Executability is derived and is not persisted. Graph and selection timestamps are not part of v1.
+Any change to either bound version invalidates both execution confirmations. Global and local confirmations may coexist and each stores both bound versions. Executability is derived and is not persisted. Graph and selection timestamps are not part of the Protocol.
 
 ## Semantic validation
 
@@ -60,4 +60,4 @@ The schema intentionally validates document shape and local field constraints on
 
 ## Scope
 
-v1 covers task planning, dependency expressions, recommendations, user path selection, and explicit execution authorization. It does not define execution progress, rollback, cross-graph dependencies, custom node behavior, or incremental graph patches.
+The Protocol covers task planning, dependency expressions, recommendations, user path selection, and explicit execution authorization. It does not define execution progress, rollback, cross-graph dependencies, custom node behavior, or incremental graph patches.
