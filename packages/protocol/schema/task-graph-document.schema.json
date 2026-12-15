@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Task Graph Protocol v1 Document",
+  "description": "A Task Graph and its current user selection.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["protocol_version", "task_graph", "selection"],
+  "properties": {
+    "protocol_version": {
+      "type": "string",
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+    },
+    "task_graph": {
+      "$ref": "#/$defs/taskGraph"
+    },
+    "selection": {
+      "$ref": "#/$defs/selection"
+    }
+  },
+  "$defs": {
+    "taskGraph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "version", "title", "nodes"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/taskNode"
+          }
+        },
+        "recommendations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recommendation"
+          }
+        },
+        "extensions": {
+          "type": "object"
+        },
+        "presentation": {
+          "type": "object"
+        }
+      }
+    },
+    "taskNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "description"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "description": {
+          "type": "string"
+        },
+        "requires": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/dependencyExpression"
+          }
+        },
+        "extensions": {
+          "type": "object"
+        },
+        "presentation": {
+          "type": "object"
+        }
+      }
+    },
+    "dependencyExpression": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nodeReference"
+        },
+        {
+          "$ref": "#/$defs/anyOfExpression"
+        }
+      ]
+    },
+    "nodeReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["node_id"],
+      "properties": {
+        "node_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "anyOfExpression": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expression_id", "any_of"],
+      "properties": {
+        "expression_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "any_of": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/dependencyBranch"
+          }
+        }
+      }
+    },
+    "dependencyBranch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["branch_id", "requires"],
+      "properties": {
+        "branch_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "requires": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/dependencyExpression"
+          }
+        }
+      }
+    },
+    "recommendation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "node_ids"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "node_ids": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "or_choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orChoice"
+          }
+        },
+        "rationale": {
+          "type": "string"
+        }
+      }
+    },
+    "orChoice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_node_id", "expression_id", "branch_id"],
+      "properties": {
+        "task_node_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expression_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "branch_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "selection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "task_graph_id",
+        "version",
+        "selected_node_ids",
+        "inferred_node_ids",
+        "or_choices"
+      ],
+      "properties": {
+        "task_graph_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "version": {
+          "$ref": "#/$defs/version"
+        },
+        "selected_node_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "inferred_node_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "or_choices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/orChoice"
+          }
+        },
+        "execution_confirmation": {
+          "$ref": "#/$defs/executionConfirmation"
+        }
+      }
+    },
+    "executionConfirmation": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "global": {
+          "$ref": "#/$defs/confirmationBinding"
+        },
+        "local": {
+          "$ref": "#/$defs/confirmationBinding"
+        }
+      }
+    },
+    "confirmationBinding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["task_graph_version", "selection_version"],
+      "properties": {
+        "task_graph_version": {
+          "$ref": "#/$defs/version"
+        },
+        "selection_version": {
+          "$ref": "#/$defs/version"
+        }
+      }
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

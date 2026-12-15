@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Edge, Node } from '@vue-flow/core'
-import type { TaskGraphData } from '../../../protocol/src/task-graph'
+import type { TaskGraphData } from '../types/legacy-task-graph'
 import dagre from '@dagrejs/dagre'
 import { Position, useVueFlow, VueFlow } from '@vue-flow/core'
 import { ref, shallowRef, watchEffect } from 'vue'
@@ -130,8 +130,12 @@ function selectOption(nodeId: string, nextId: string) {
             <div class="tg-node-header">
               <span class="tg-node-tag">{{ data.type === 'decision' ? '🔀 Decision' : '⚡ Action' }}</span>
             </div>
-            <div class="tg-node-title">{{ data.title }}</div>
-            <div class="tg-node-desc">{{ data.desc }}</div>
+            <div class="tg-node-title">
+              {{ data.title }}
+            </div>
+            <div class="tg-node-desc">
+              {{ data.desc }}
+            </div>
             <div v-if="data.type === 'decision' && data.options" class="tg-options">
               <button
                 v-for="opt in data.options"
@@ -164,6 +168,7 @@ function selectOption(nodeId: string, nextId: string) {
   font-family: system-ui, -apple-system, sans-serif;
   box-shadow: 0 4px 12px rgb(0 0 0 / 6%);
 }
+
 .tg-header {
   display: flex;
   justify-content: space-between;
@@ -172,6 +177,7 @@ function selectOption(nodeId: string, nextId: string) {
   background: #fff;
   border-bottom: 1px solid #e2e8f0;
 }
+
 .tg-title {
   font-weight: 600;
   font-size: 14px;
@@ -180,6 +186,7 @@ function selectOption(nodeId: string, nextId: string) {
   align-items: center;
   gap: 8px;
 }
+
 .tg-badge {
   font-size: 11px;
   background: #e0f2fe;
@@ -187,6 +194,7 @@ function selectOption(nodeId: string, nextId: string) {
   padding: 2px 6px;
   border-radius: 99px;
 }
+
 .tg-btn-ghost {
   font-size: 12px;
   color: #64748b;
@@ -196,46 +204,55 @@ function selectOption(nodeId: string, nextId: string) {
   padding: 4px 8px;
   cursor: pointer;
 }
+
 .tg-btn-ghost:hover {
   background: #f1f5f9;
 }
+
 .tg-canvas {
   width: 100%;
   height: 440px;
   background: #f8fafc;
 }
+
 .tg-node-card {
   text-align: left;
   color: #1e293b;
 }
+
 .tg-node-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
   margin-bottom: 4px;
 }
+
 .tg-node-tag {
   font-size: 10px;
   font-weight: 600;
   color: #475569;
 }
+
 .tg-node-title {
   font-weight: 700;
   font-size: 12px;
   margin-bottom: 3px;
   line-height: 1.3;
 }
+
 .tg-node-desc {
   font-size: 10px;
   color: #64748b;
   line-height: 1.3;
 }
+
 .tg-options {
   margin-top: 6px;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
+
 .tg-opt-btn {
   font-size: 10px;
   text-align: left;
@@ -247,15 +264,18 @@ function selectOption(nodeId: string, nextId: string) {
   cursor: pointer;
   transition: all 0.15s;
 }
+
 .tg-opt-btn:hover {
   background: #dbeafe;
 }
+
 .tg-opt-btn.active {
   background: #2563eb;
   color: #fff;
   border-color: #2563eb;
   font-weight: 600;
 }
+
 .tg-footer {
   padding: 8px 14px;
   font-size: 11px;
