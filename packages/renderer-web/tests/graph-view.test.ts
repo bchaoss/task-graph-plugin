@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
 import type { TaskGraph } from '../../protocol/src'
+import { describe, expect, it } from 'vitest'
 import { getBranchChoicesForNode, getSiblingNodeIds } from '../src/utils/graph-view'
 
 const graph: TaskGraph = {

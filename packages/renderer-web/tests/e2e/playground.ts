@@ -1,6 +1,6 @@
+import type { TaskGraphDocument } from '../../../protocol/src'
 import { VueFlowProvider } from '@vue-flow/core'
 import { createApp, defineComponent, h, ref } from 'vue'
-import type { TaskGraphDocument } from '../../../protocol/src'
 import { PROTOCOL_VERSION } from '../../../protocol/src'
 import TaskGraphRenderer from '../../src/components/TaskGraph.vue'
 import '../../src/main.css'
@@ -40,11 +40,11 @@ const Playground = defineComponent({
       h('h1', 'Renderer E2E playground'),
       h(VueFlowProvider, null, {
         default: () => h(TaskGraphRenderer, {
-          document: document.value,
+          'document': document.value,
           'onUpdate:document': (nextDocument: TaskGraphDocument) => {
             document.value = nextDocument
           },
-          onSelectionConfirm: (selection: TaskGraphDocument['selection']) => {
+          'onSelectionConfirm': (selection: TaskGraphDocument['selection']) => {
             confirmation.value = `${selection.selected_node_ids.length} selected`
           },
         }),

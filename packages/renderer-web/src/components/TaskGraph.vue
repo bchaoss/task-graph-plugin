@@ -1,23 +1,8 @@
 <script setup lang="ts">
-import Ajv2020 from 'ajv/dist/2020'
-import { computed, nextTick, ref, watch } from 'vue'
-import { Controls, VueFlow, useVueFlow } from '@vue-flow/core'
 import type { OrChoice, Selection, TaskGraphDocument } from '../../../protocol/src'
-import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
-import {
-  buildGraphElements,
-  getBranchChoicesForNode,
-  getSiblingNodeIds,
-} from '../utils/graph-view'
-import { useRendererPreferences } from '../composables/use-renderer-preferences'
 import type { TaskGraphRendererProps } from '../types'
-import schema from '../../../protocol/schema/task-graph-document.schema.json'
-import {
-  Menu,
-  MenuContent,
-  MenuContextTrigger,
-  MenuItem,
-} from '@ui-sdk/vue/menu'
+import { Button } from '@ui-sdk/vue/button'
+import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import {
   Dialog,
   DialogBackdrop,
@@ -26,10 +11,25 @@ import {
   DialogDescription,
   DialogTitle,
 } from '@ui-sdk/vue/dialog'
-import { Button } from '@ui-sdk/vue/button'
-import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
+import {
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+} from '@ui-sdk/vue/menu'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
+import { Controls, useVueFlow, VueFlow } from '@vue-flow/core'
+import Ajv2020 from 'ajv/dist/2020'
+import { computed, nextTick, ref, watch } from 'vue'
+import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
+import schema from '../../../protocol/schema/task-graph-document.schema.json'
+import { useRendererPreferences } from '../composables/use-renderer-preferences'
+import {
+  buildGraphElements,
+  getBranchChoicesForNode,
+  getSiblingNodeIds,
+} from '../utils/graph-view'
 
 const props = withDefaults(defineProps<TaskGraphRendererProps>(), {
   readonly: false,
@@ -109,7 +109,7 @@ function applySelection(selectedNodeIds: string[], orChoices: OrChoice[]) {
     }))
   }
   catch {
-    return
+
   }
 }
 
@@ -203,7 +203,9 @@ function nodeCountLabel() {
       <header class="tg-toolbar">
         <div class="tg-heading">
           <h2>{{ graph.title }}</h2>
-          <p v-if="graph.description">{{ graph.description }}</p>
+          <p v-if="graph.description">
+            {{ graph.description }}
+          </p>
           <span class="tg-count">{{ nodeCountLabel() }}</span>
         </div>
         <div class="tg-toolbar-actions">
@@ -288,9 +290,15 @@ function nodeCountLabel() {
                 </article>
               </MenuContextTrigger>
               <MenuContent>
-                <MenuItem value="compare">Compare related steps</MenuItem>
-                <MenuItem value="expand">Break down this step</MenuItem>
-                <MenuItem value="reference">Reference this step</MenuItem>
+                <MenuItem value="compare">
+                  Compare related steps
+                </MenuItem>
+                <MenuItem value="expand">
+                  Break down this step
+                </MenuItem>
+                <MenuItem value="reference">
+                  Reference this step
+                </MenuItem>
               </MenuContent>
             </Menu>
           </template>
@@ -333,7 +341,9 @@ function nodeCountLabel() {
               Choose which alternatives to keep in your selected path.
             </DialogDescription>
           </div>
-          <DialogClose class="tg-close-button" aria-label="Close comparison">×</DialogClose>
+          <DialogClose class="tg-close-button" aria-label="Close comparison">
+            ×
+          </DialogClose>
         </div>
 
         <div v-if="currentCompareNode" class="tg-compare-context">
@@ -367,7 +377,9 @@ function nodeCountLabel() {
 
         <div class="tg-dialog-footer">
           <span>{{ compareSelection.length }} kept</span>
-          <DialogClose class="tg-confirm-button">Done</DialogClose>
+          <DialogClose class="tg-confirm-button">
+            Done
+          </DialogClose>
         </div>
       </DialogContent>
     </Dialog>

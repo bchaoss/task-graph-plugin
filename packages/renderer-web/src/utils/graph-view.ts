@@ -1,8 +1,8 @@
+import type { Edge, Node } from '@vue-flow/core'
+import type { OrChoice, TaskGraph, TaskNode } from '../../../protocol/src'
 import dagre from '@dagrejs/dagre'
 import { MarkerType, Position } from '@vue-flow/core'
-import type { Edge, Node } from '@vue-flow/core'
 import { deriveEdges } from '../../../graph-core/src'
-import type { OrChoice, TaskGraph, TaskNode } from '../../../protocol/src'
 
 export interface GraphNodeData extends TaskNode {
   selected: boolean

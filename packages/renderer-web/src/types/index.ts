@@ -1,4 +1,4 @@
-import type { TaskGraphDocument, Selection } from '../../../protocol/src'
+import type { Selection, TaskGraphDocument } from '../../../protocol/src'
 
 export interface TaskGraphRendererProps {
   document: TaskGraphDocument

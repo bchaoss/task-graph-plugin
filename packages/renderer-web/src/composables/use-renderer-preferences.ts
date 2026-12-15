@@ -22,7 +22,7 @@ export function useRendererPreferences() {
       localStorage.setItem(descriptionsStorageKey, String(value))
     }
     catch {
-      return
+
     }
   })
 

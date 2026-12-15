@@ -1,7 +1,7 @@
+import type { TaskGraphDocument } from '../../protocol/src'
 import { mount } from '@vue/test-utils'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
-import type { TaskGraphDocument } from '../../protocol/src'
 import TaskGraphRenderer from '../src/components/TaskGraph.vue'
 
 vi.mock('@vue-flow/core', async (importOriginal) => {
@@ -19,29 +19,31 @@ const ButtonStub = defineComponent({
   },
 })
 
-const makeDocument = (): TaskGraphDocument => ({
-  protocol_version: '1.0.0',
-  task_graph: {
-    id: 'deployment',
-    version: 1,
-    title: 'Deploy an application',
-    description: 'Prepare and deploy the application.',
-    nodes: [
-      {
-        id: 'prepare',
-        title: 'Prepare the application',
-        description: 'Install dependencies and build the application.',
-      },
-    ],
-  },
-  selection: {
-    task_graph_id: 'deployment',
-    version: 1,
-    selected_node_ids: ['prepare'],
-    inferred_node_ids: [],
-    or_choices: [],
-  },
-})
+function makeDocument(): TaskGraphDocument {
+  return {
+    protocol_version: '1.0.0',
+    task_graph: {
+      id: 'deployment',
+      version: 1,
+      title: 'Deploy an application',
+      description: 'Prepare and deploy the application.',
+      nodes: [
+        {
+          id: 'prepare',
+          title: 'Prepare the application',
+          description: 'Install dependencies and build the application.',
+        },
+      ],
+    },
+    selection: {
+      task_graph_id: 'deployment',
+      version: 1,
+      selected_node_ids: ['prepare'],
+      inferred_node_ids: [],
+      or_choices: [],
+    },
+  }
+}
 
 function mountRenderer(document = makeDocument(), readonly = false) {
   return mount(TaskGraphRenderer, {
@@ -78,7 +80,7 @@ afterEach(() => {
   localStorage.clear()
 })
 
-describe('TaskGraphRenderer', () => {
+describe('taskGraphRenderer', () => {
   it('renders the graph title and description', () => {
     const wrapper = mountRenderer()
 
