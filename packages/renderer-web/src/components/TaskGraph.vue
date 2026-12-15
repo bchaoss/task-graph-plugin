@@ -1,286 +1,366 @@
 <script setup lang="ts">
-import type { Edge, Node } from '@vue-flow/core'
-import type { TaskGraphData } from '../types/legacy-task-graph'
-import dagre from '@dagrejs/dagre'
-import { Position, useVueFlow, VueFlow } from '@vue-flow/core'
-import { ref, shallowRef, watchEffect } from 'vue'
+import Ajv2020 from 'ajv/dist/2020'
+import { computed, nextTick, ref, watch } from 'vue'
+import { Controls, VueFlow, useVueFlow } from '@vue-flow/core'
+import type { OrChoice, Selection, TaskGraphDocument } from '../../../protocol/src'
+import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
+import {
+  buildGraphElements,
+  getBranchChoicesForNode,
+  getSiblingNodeIds,
+} from '../utils/graph-view'
+import { useRendererPreferences } from '../composables/use-renderer-preferences'
+import type { TaskGraphRendererProps } from '../types'
+import schema from '../../../protocol/schema/task-graph-document.schema.json'
+import {
+  Menu,
+  MenuContent,
+  MenuContextTrigger,
+  MenuItem,
+} from '@ui-sdk/vue/menu'
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from '@ui-sdk/vue/dialog'
+import { Button } from '@ui-sdk/vue/button'
+import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
+import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
 
-import '@vue-flow/core/dist/style.css'
-import '@vue-flow/core/dist/theme-default.css'
+const props = withDefaults(defineProps<TaskGraphRendererProps>(), {
+  readonly: false,
+  class: '',
+})
 
-const props = defineProps<{
-  graphData: TaskGraphData
-  onToggleRaw: () => void
+const emit = defineEmits<{
+  'update:document': [document: TaskGraphDocument]
+  'selection-change': [selection: Selection]
+  'selection-confirm': [selection: Selection]
+  'node-expand': [payload: { node_id: string }]
+  'node-reference': [payload: { node_id: string }]
 }>()
 
+const { showDescriptions } = useRendererPreferences()
 const { fitView } = useVueFlow()
-const nodes = shallowRef<Node[]>([])
-const edges = shallowRef<Edge[]>([])
-const selectedPaths = ref<Record<string, string>>({})
-const activeNode = ref<TaskGraphData['nodes'][0] | null>(null)
+const compareOpen = ref(false)
+const compareNodeId = ref<string | null>(null)
+const compareSelection = ref<string[]>([])
+const ajv = new Ajv2020({ allErrors: true, strict: false })
+const validateShape = ajv.compile(schema)
 
-function buildAndLayoutGraph() {
-  const g = new dagre.graphlib.Graph()
-  g.setGraph({ rankdir: 'TB', nodesep: 40, ranksep: 60 })
-  g.setDefaultEdgeLabel(() => ({}))
+const graph = computed(() => props.document.task_graph)
+const selection = computed(() => props.document.selection)
+const schemaValid = computed(() => validateShape(props.document))
+const semanticValidation = computed(() => schemaValid.value
+  ? validateTaskGraphDocument(props.document)
+  : {
+      valid: false,
+      issues: (validateShape.errors ?? []).map(error => ({
+        code: 'protocol.invalid_document',
+        message: `${error.instancePath || '/'} ${error.message || 'is invalid'}`,
+        path: error.instancePath || '/',
+      })),
+    })
+const documentValid = computed(() => schemaValid.value && semanticValidation.value.valid)
+const validationIssues = computed(() => semanticValidation.value.issues)
+const graphElements = computed(() => documentValid.value
+  ? buildGraphElements(
+      graph.value,
+      showDescriptions.value,
+      selection.value.selected_node_ids,
+      selection.value.inferred_node_ids,
+    )
+  : { nodes: [], edges: [] })
+const siblingNodes = computed(() => compareNodeId.value
+  ? getSiblingNodeIds(graph.value, compareNodeId.value)
+      .map(id => graph.value.nodes.find(node => node.id === id))
+      .filter((node): node is NonNullable<typeof node> => Boolean(node))
+  : [])
+const currentCompareNode = computed(() => graph.value.nodes.find(node => node.id === compareNodeId.value))
 
-  const rawNodes = props.graphData.nodes
-  const validNodeIds = new Set(rawNodes.map(n => n.id))
-  const tempEdges: Edge[] = []
-
-  rawNodes.forEach((item) => {
-    g.setNode(item.id, { width: 200, height: 85 })
-
-    if (item.type === 'decision' && item.options) {
-      item.options.forEach((opt, idx) => {
-        if (!validNodeIds.has(opt.next_id))
-          return
-        const isSelected = selectedPaths.value[item.id] === opt.next_id
-        const hasMadeChoice = !!selectedPaths.value[item.id]
-
-        tempEdges.push({
-          id: `${item.id}-${opt.next_id}-${idx}`,
-          source: item.id,
-          target: opt.next_id,
-          label: opt.label,
-          animated: isSelected,
-          style: {
-            stroke: isSelected ? '#2563eb' : hasMadeChoice ? '#cbd5e1' : '#64748b',
-            strokeWidth: isSelected ? 2.5 : 1.5,
-          },
-          labelStyle: {
-            fill: isSelected ? '#1d4ed8' : '#475569',
-            fontWeight: isSelected ? 700 : 400,
-            fontSize: '11px',
-          },
-        })
-        g.setEdge(item.id, opt.next_id)
-      })
-    }
-
-    if (item.type === 'action' && item.next_ids) {
-      item.next_ids.forEach((nextId, idx) => {
-        if (!validNodeIds.has(nextId))
-          return
-        tempEdges.push({
-          id: `${item.id}-${nextId}-${idx}`,
-          source: item.id,
-          target: nextId,
-          style: { stroke: '#64748b', strokeWidth: 1.5 },
-        })
-        g.setEdge(item.id, nextId)
-      })
-    }
-  })
-
-  dagre.layout(g)
-
-  nodes.value = rawNodes.map((item): Node => {
-    const pos = g.node(item.id)
-    return {
-      id: item.id,
-      position: { x: pos.x - 100, y: pos.y - 42 },
-      sourcePosition: Position.Bottom,
-      targetPosition: Position.Top,
-      data: item,
-      style: {
-        width: '200px',
-        padding: '10px',
-        borderRadius: '8px',
-        border: item.type === 'decision' ? '2px solid #3b82f6' : '1px solid #cbd5e1',
-        background: item.type === 'decision' ? '#eff6ff' : '#ffffff',
-        fontSize: '12px',
-        cursor: 'pointer',
-      },
-    }
-  })
-
-  edges.value = tempEdges
-  setTimeout(fitView, 50, { padding: 0.15 })
+function fitGraph() {
+  nextTick(() => fitView({ padding: 0.18 }))
 }
 
-watchEffect(buildAndLayoutGraph)
+watch(() => [props.document.task_graph.id, props.document.task_graph.version] as const, () => {
+  compareOpen.value = false
+  compareNodeId.value = null
+  fitGraph()
+})
 
-function selectOption(nodeId: string, nextId: string) {
-  selectedPaths.value[nodeId] = nextId
+watch(showDescriptions, fitGraph)
+
+function commitSelection(next: Selection) {
+  const document = { ...props.document, selection: next }
+  emit('update:document', document)
+  emit('selection-change', next)
+}
+
+function applySelection(selectedNodeIds: string[], orChoices: OrChoice[]) {
+  try {
+    commitSelection(updateSelection(graph.value, selection.value, {
+      selected_node_ids: selectedNodeIds,
+      or_choices: orChoices,
+    }))
+  }
+  catch {
+    return
+  }
+}
+
+function toggleNode(nodeId: string) {
+  if (props.readonly || !documentValid.value)
+    return
+
+  const selected = new Set(selection.value.selected_node_ids)
+  const nextSelected = selected.has(nodeId)
+    ? [...selected].filter(id => id !== nodeId)
+    : [...selected, nodeId]
+  let nextChoices = [...selection.value.or_choices]
+  const branchChoices = getBranchChoicesForNode(graph.value, nodeId)
+
+  if (selected.has(nodeId)) {
+    const remainingChoices = nextSelected.flatMap(id => getBranchChoicesForNode(graph.value, id))
+    nextChoices = nextChoices.filter(choice => remainingChoices.some(item =>
+      item.task_node_id === choice.task_node_id
+      && item.expression_id === choice.expression_id
+      && item.branch_id === choice.branch_id,
+    ))
+  }
+  else {
+    for (const choice of branchChoices) {
+      nextChoices = nextChoices.filter(item =>
+        item.task_node_id !== choice.task_node_id || item.expression_id !== choice.expression_id,
+      )
+      nextChoices.push(choice)
+    }
+  }
+
+  applySelection(nextSelected, nextChoices)
+}
+
+function confirmSelection() {
+  emit('selection-confirm', selection.value)
+}
+
+function openComparison(nodeId: string) {
+  compareNodeId.value = nodeId
+  const siblings = getSiblingNodeIds(graph.value, nodeId)
+  compareSelection.value = [...new Set([
+    ...selection.value.selected_node_ids.filter(id => siblings.includes(id)),
+    nodeId,
+  ])]
+  compareOpen.value = true
+}
+
+function updateComparisonSelection(nextIds: string[]) {
+  if (props.readonly)
+    return
+
+  compareSelection.value = nextIds
+  const siblings = getSiblingNodeIds(graph.value, compareNodeId.value ?? '')
+  const siblingSet = new Set(siblings)
+  const retained = selection.value.selected_node_ids.filter(id => !siblingSet.has(id))
+  const nextSelected = [...retained, ...nextIds]
+  const choices = nextSelected.flatMap(id => getBranchChoicesForNode(graph.value, id))
+  const uniqueChoices = choices.filter((choice, index) => choices.findIndex(item =>
+    item.task_node_id === choice.task_node_id && item.expression_id === choice.expression_id,
+  ) === index)
+  applySelection(nextSelected, uniqueChoices)
+}
+
+function handleNodeAction(action: string, nodeId: string) {
+  if (action === 'compare')
+    openComparison(nodeId)
+  if (action === 'expand')
+    emit('node-expand', { node_id: nodeId })
+  if (action === 'reference')
+    emit('node-reference', { node_id: nodeId })
+}
+
+function nodeClass(data: { selected: boolean, inferred: boolean, recommended: boolean }) {
+  return {
+    'is-selected': data.selected,
+    'is-inferred': data.inferred,
+    'is-recommended': data.recommended,
+  }
+}
+
+function nodeCountLabel() {
+  const count = graph.value.nodes.length
+  return `${count} ${count === 1 ? 'step' : 'steps'}`
 }
 </script>
 
 <template>
-  <div class="tg-container">
-    <div class="tg-header">
-      <div class="tg-title">
-        <span>🌲 {{ graphData.task_title }}</span>
-        <span class="tg-badge">{{ graphData.nodes.length }} Steps</span>
+  <section class="task-graph-renderer" :class="props.class">
+    <template v-if="documentValid">
+      <header class="tg-toolbar">
+        <div class="tg-heading">
+          <h2>{{ graph.title }}</h2>
+          <p v-if="graph.description">{{ graph.description }}</p>
+          <span class="tg-count">{{ nodeCountLabel() }}</span>
+        </div>
+        <div class="tg-toolbar-actions">
+          <label class="tg-description-toggle">
+            <span>Descriptions</span>
+            <Switch v-model:checked="showDescriptions" aria-label="Show all descriptions">
+              <SwitchThumb />
+            </Switch>
+          </label>
+          <Button
+            v-if="!readonly"
+            class="tg-confirm-button"
+            :disabled="selection.selected_node_ids.length === 0"
+            @click="confirmSelection"
+          >
+            Confirm selection
+            <span v-if="selection.selected_node_ids.length" class="tg-confirm-count">
+              {{ selection.selected_node_ids.length }}
+            </span>
+          </Button>
+        </div>
+      </header>
+
+      <div class="tg-legend" aria-label="Graph legend">
+        <span><i class="tg-legend-dot is-selected" /> Selected</span>
+        <span><i class="tg-legend-dot is-inferred" /> Required</span>
+        <span><i class="tg-legend-dot is-recommended" /> Recommended</span>
       </div>
-      <button class="tg-btn-ghost" @click="onToggleRaw">
-        View Raw JSON
-      </button>
-    </div>
 
-    <div class="tg-canvas">
-      <VueFlow
-        v-model:nodes="nodes"
-        v-model:edges="edges"
-        :fit-view-on-init="true"
-        @node-click="({ node }) => (activeNode = node.data)"
-      >
-        <template #node-default="{ data }">
-          <div class="tg-node-card">
-            <div class="tg-node-header">
-              <span class="tg-node-tag">{{ data.type === 'decision' ? '🔀 Decision' : '⚡ Action' }}</span>
-            </div>
-            <div class="tg-node-title">
-              {{ data.title }}
-            </div>
-            <div class="tg-node-desc">
-              {{ data.desc }}
-            </div>
-            <div v-if="data.type === 'decision' && data.options" class="tg-options">
-              <button
-                v-for="opt in data.options"
-                :key="opt.next_id"
-                class="tg-opt-btn"
-                :class="{ active: selectedPaths[data.id] === opt.next_id }"
-                @click.stop="selectOption(data.id, opt.next_id)"
+      <div class="tg-canvas">
+        <VueFlow
+          :nodes="graphElements.nodes"
+          :edges="graphElements.edges"
+          :nodes-draggable="false"
+          :nodes-connectable="false"
+          :elements-selectable="false"
+          :fit-view-on-init="true"
+          :min-zoom="0.25"
+          :max-zoom="1.8"
+        >
+          <Controls position="bottom-right" />
+
+          <template #node-default="{ data }">
+            <Menu @action="(action: string) => handleNodeAction(action, data.id)">
+              <MenuContextTrigger
+                class="tg-node-context"
+                tabindex="0"
+                role="button"
+                :aria-pressed="data.selected"
+                :aria-label="`${data.title}, open step actions`"
+                :payload="data.id"
+                @keydown.enter.prevent="toggleNode(data.id)"
+                @keydown.space.prevent="toggleNode(data.id)"
               >
-                {{ opt.label }}
-              </button>
-            </div>
+                <article
+                  class="tg-node"
+                  :class="nodeClass(data)"
+                  @click.stop="toggleNode(data.id)"
+                >
+                  <div class="tg-node-topline">
+                    <span v-if="data.type" class="tg-node-type">{{ data.type }}</span>
+                    <span v-if="data.recommended" class="tg-recommended-label">Recommended</span>
+                    <span v-if="data.selected" class="tg-state-label">Selected</span>
+                    <span v-else-if="data.inferred" class="tg-state-label">Required</span>
+                  </div>
+                  <Tooltip :disabled="showDescriptions">
+                    <TooltipTrigger>
+                      <template #render="{ props: triggerProps }">
+                        <span v-bind="triggerProps" class="tg-node-title">{{ data.title }}</span>
+                      </template>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" :collision-padding="16">
+                      {{ data.description }}
+                    </TooltipContent>
+                  </Tooltip>
+                  <p v-if="showDescriptions" class="tg-node-description">
+                    {{ data.description }}
+                  </p>
+                  <p v-if="data.recommendationTitles.length" class="tg-node-recommendation">
+                    {{ data.recommendationTitles[0] }}
+                  </p>
+                </article>
+              </MenuContextTrigger>
+              <MenuContent>
+                <MenuItem value="compare">Compare related steps</MenuItem>
+                <MenuItem value="expand">Break down this step</MenuItem>
+                <MenuItem value="reference">Reference this step</MenuItem>
+              </MenuContent>
+            </Menu>
+          </template>
+        </VueFlow>
+      </div>
+
+      <footer class="tg-footer">
+        <span>{{ selection.selected_node_ids.length }} selected</span>
+        <span v-if="selection.inferred_node_ids.length">
+          {{ selection.inferred_node_ids.length }} required by dependencies
+        </span>
+        <span class="tg-footer-hint">Select steps, then confirm to send your path.</span>
+      </footer>
+    </template>
+
+    <div v-else class="tg-error" role="alert">
+      <strong>This task graph cannot be displayed.</strong>
+      <p>The document does not match the Task Graph Protocol or contains invalid dependencies.</p>
+      <details>
+        <summary>View validation details</summary>
+        <ul>
+          <li v-for="(issue, index) in validationIssues" :key="`${issue.code}-${index}`">
+            <code>{{ issue.path }}</code> — {{ issue.message }}
+          </li>
+        </ul>
+      </details>
+    </div>
+
+    <Dialog v-model:open="compareOpen">
+      <DialogBackdrop />
+      <DialogContent class="tg-compare-dialog">
+        <div class="tg-dialog-heading">
+          <div>
+            <DialogTitle>Compare related steps</DialogTitle>
+            <DialogDescription>
+              Choose which alternatives to keep in your selected path.
+            </DialogDescription>
           </div>
-        </template>
-      </VueFlow>
-    </div>
+          <DialogClose class="tg-close-button" aria-label="Close comparison">×</DialogClose>
+        </div>
 
-    <div class="tg-footer">
-      💡 Tip: Click an option inside a blue decision card to highlight the selected path.
-    </div>
-  </div>
+        <div v-if="currentCompareNode" class="tg-compare-context">
+          Comparing alternatives related to <strong>{{ currentCompareNode.title }}</strong>
+        </div>
+
+        <CheckboxGroup
+          v-model:value="compareSelection"
+          class="tg-compare-options"
+          aria-label="Steps to keep selected"
+          @value-change="updateComparisonSelection"
+        >
+          <label
+            v-for="node in siblingNodes"
+            :key="node.id"
+            class="tg-compare-option"
+          >
+            <Checkbox :value="node.id" :disabled="readonly">
+              <CheckboxIndicator>✓</CheckboxIndicator>
+            </Checkbox>
+            <span>
+              <strong>{{ node.title }}</strong>
+              <small>{{ node.description }}</small>
+            </span>
+          </label>
+        </CheckboxGroup>
+
+        <div class="tg-dialog-footer">
+          <span>{{ compareSelection.length }} kept</span>
+          <DialogClose class="tg-confirm-button">Done</DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  </section>
 </template>
-
-<style scoped>
-.tg-container {
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  background: #f8fafc;
-  margin: 12px 0;
-  overflow: hidden;
-  font-family: system-ui, -apple-system, sans-serif;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 6%);
-}
-
-.tg-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 10px 14px;
-  background: #fff;
-  border-bottom: 1px solid #e2e8f0;
-}
-
-.tg-title {
-  font-weight: 600;
-  font-size: 14px;
-  color: #0f172a;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.tg-badge {
-  font-size: 11px;
-  background: #e0f2fe;
-  color: #0369a1;
-  padding: 2px 6px;
-  border-radius: 99px;
-}
-
-.tg-btn-ghost {
-  font-size: 12px;
-  color: #64748b;
-  background: transparent;
-  border: 1px solid #cbd5e1;
-  border-radius: 6px;
-  padding: 4px 8px;
-  cursor: pointer;
-}
-
-.tg-btn-ghost:hover {
-  background: #f1f5f9;
-}
-
-.tg-canvas {
-  width: 100%;
-  height: 440px;
-  background: #f8fafc;
-}
-
-.tg-node-card {
-  text-align: left;
-  color: #1e293b;
-}
-
-.tg-node-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 4px;
-}
-
-.tg-node-tag {
-  font-size: 10px;
-  font-weight: 600;
-  color: #475569;
-}
-
-.tg-node-title {
-  font-weight: 700;
-  font-size: 12px;
-  margin-bottom: 3px;
-  line-height: 1.3;
-}
-
-.tg-node-desc {
-  font-size: 10px;
-  color: #64748b;
-  line-height: 1.3;
-}
-
-.tg-options {
-  margin-top: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.tg-opt-btn {
-  font-size: 10px;
-  text-align: left;
-  padding: 4px 6px;
-  border-radius: 4px;
-  border: 1px solid #93c5fd;
-  background: #fff;
-  color: #1d4ed8;
-  cursor: pointer;
-  transition: all 0.15s;
-}
-
-.tg-opt-btn:hover {
-  background: #dbeafe;
-}
-
-.tg-opt-btn.active {
-  background: #2563eb;
-  color: #fff;
-  border-color: #2563eb;
-  font-weight: 600;
-}
-
-.tg-footer {
-  padding: 8px 14px;
-  font-size: 11px;
-  color: #64748b;
-  background: #fff;
-  border-top: 1px solid #e2e8f0;
-}
-</style>
