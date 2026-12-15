@@ -12,8 +12,7 @@
     "test": "vitest run",
     "dev": "vite",
     "build": "vite build",
-    "compile": "vue-tsc --noEmit",
-    "test:graph-core": "node packages/graph-core/test/run-tests.mjs"
+    "compile": "vue-tsc --noEmit"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.4",

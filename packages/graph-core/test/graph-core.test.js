@@ -1,8 +1,7 @@
-const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
-const { join } = require('node:path')
-const test = require('node:test')
-const core = require(join(process.env.GRAPH_CORE_BUILD_DIR, 'graph-core/src/index.js'))
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { test } from 'vitest'
+import * as core from '../src/index.ts'
 
 function node(id, requires) {
   return { id, title: id, description: `${id} task`, ...(requires ? { requires } : {}) }
@@ -36,7 +35,7 @@ const branchChoice = (branchId = 'a', taskNodeId = 'target', expressionId = 'cho
   branch_id: branchId,
 })
 
-const fixture = JSON.parse(readFileSync(join(__dirname, '../../protocol/examples/conditional-path.json'), 'utf8'))
+const fixture = JSON.parse(readFileSync(new URL('../../protocol/examples/conditional-path.json', import.meta.url), 'utf8'))
 
 test('validates a valid DAG', () => {
   assert.equal(core.validateTaskGraph(graph([node('a'), node('b', [{ node_id: 'a' }])])).valid, true)
