@@ -9,6 +9,7 @@
     "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
     "lint:css": "stylelint \"**/*.{css,vue}\"",
     "lint:css:fix": "stylelint \"**/*.{css,vue}\" --fix",
+    "test": "vitest run",
     "dev": "vite",
     "build": "vite build",
     "compile": "vue-tsc --noEmit"
