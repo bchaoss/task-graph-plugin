@@ -585,3 +585,30 @@
     padding: 18px;
   }
 }
+
+.tg-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 220px;
+  color: #788596;
+  font-size: 11px;
+}
+
+.tg-empty strong {
+  color: #425168;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.tg-empty-compare {
+  margin: 0;
+  padding: 22px 12px;
+  border-radius: 8px;
+  background: #f7f9fb;
+  color: #7b8796;
+  font-size: 11px;
+  text-align: center;
+}

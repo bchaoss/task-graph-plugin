@@ -83,7 +83,8 @@ const siblingNodes = computed(() => compareNodeId.value
 const currentCompareNode = computed(() => graph.value.nodes.find(node => node.id === compareNodeId.value))
 
 function fitGraph() {
-  nextTick(() => fitView({ padding: 0.18 }))
+  if (graph.value.nodes.length)
+    nextTick(() => fitView({ padding: 0.18 }))
 }
 
 watch(() => [props.document.task_graph.id, props.document.task_graph.version] as const, () => {
@@ -226,13 +227,13 @@ function nodeCountLabel() {
         </div>
       </header>
 
-      <div class="tg-legend" aria-label="Graph legend">
+      <div v-if="graph.nodes.length" class="tg-legend" aria-label="Graph legend">
         <span><i class="tg-legend-dot is-selected" /> Selected</span>
         <span><i class="tg-legend-dot is-inferred" /> Required</span>
         <span><i class="tg-legend-dot is-recommended" /> Recommended</span>
       </div>
 
-      <div class="tg-canvas">
+      <div v-if="graph.nodes.length" class="tg-canvas">
         <VueFlow
           :nodes="graphElements.nodes"
           :edges="graphElements.edges"
@@ -295,6 +296,10 @@ function nodeCountLabel() {
           </template>
         </VueFlow>
       </div>
+      <div v-else class="tg-empty">
+        <strong>No steps to display</strong>
+        <span>This task graph does not contain any nodes.</span>
+      </div>
 
       <footer class="tg-footer">
         <span>{{ selection.selected_node_ids.length }} selected</span>
@@ -335,7 +340,11 @@ function nodeCountLabel() {
           Comparing alternatives related to <strong>{{ currentCompareNode.title }}</strong>
         </div>
 
+        <p v-if="siblingNodes.length < 2" class="tg-empty-compare">
+          No other related steps at this level.
+        </p>
         <CheckboxGroup
+          v-else
           v-model:value="compareSelection"
           class="tg-compare-options"
           aria-label="Steps to keep selected"
