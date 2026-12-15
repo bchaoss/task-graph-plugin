@@ -24,7 +24,7 @@ function createDocument(): TaskGraphDocument {
   return structuredClone(typedExample)
 }
 
-describe('task Graph Protocol v1 JSON Schema', () => {
+describe('task Graph Protocol JSON Schema', () => {
   it('accepts the conditional path example', () => {
     expectValid(example)
   })

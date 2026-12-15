@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Task Graph Protocol v1 Document",
+  "title": "Task Graph Protocol Document",
   "description": "A Task Graph and its current user selection.",
   "type": "object",
   "additionalProperties": false,
