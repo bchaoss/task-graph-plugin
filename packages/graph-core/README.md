@@ -1,6 +1,6 @@
 # Graph Core
 
-Graph Core implements pure graph operations and Protocol v1 semantic rules. It imports the shared contract from `packages/protocol` and has no dependency on a Host, MCP transport, persistence, browser APIs, or UI framework.
+Graph Core implements pure graph operations and Protocol semantic rules. It imports the shared contract from `packages/protocol` and has no dependency on a Host, MCP transport, persistence, browser APIs, or UI framework.
 
 ## Public API
 
@@ -12,7 +12,7 @@ Graph Core implements pure graph operations and Protocol v1 semantic rules. It i
 
 `getExecutionEligibility` derives local and global eligibility. Local eligibility is true when at least one explicitly selected node has a fully satisfied prerequisite path; global eligibility requires every explicitly selected node to be eligible. `confirmExecution` records a version-bound confirmation only when its corresponding eligibility condition is true. `validateExecutionConfirmation` and `validateExecutionConfirmations` re-check both versions and current eligibility.
 
-`applyTaskGraphUpdate` increments the graph version for semantic changes and removes both confirmations. Presentation and Recommendation changes do not increment it. Because Protocol v1 does not define how presentation-only extension fields are distinguished from execution-relevant extension fields, any `extensions` change is conservatively treated as semantic.
+`applyTaskGraphUpdate` increments the graph version for semantic changes and removes both confirmations. Presentation and Recommendation changes do not increment it. Because the Protocol does not define how presentation-only extension fields are distinguished from execution-relevant extension fields, any `extensions` change is conservatively treated as semantic.
 
 ## Tests
 
