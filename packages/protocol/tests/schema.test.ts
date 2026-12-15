@@ -4,6 +4,11 @@ import example from '../examples/conditional-path.json'
 import schema from '../schema/task-graph-document.schema.json'
 import type { TaskGraphDocument } from '../src'
 
+const typedExample = {
+  ...example,
+  protocol_version: example.protocol_version as TaskGraphDocument['protocol_version'],
+} satisfies TaskGraphDocument
+
 const ajv = new Ajv2020({ allErrors: true })
 const validateDocument = ajv.compile<TaskGraphDocument>(schema)
 
@@ -16,7 +21,7 @@ function expectInvalid(document: unknown) {
 }
 
 function createDocument(): TaskGraphDocument {
-  return structuredClone(example) as TaskGraphDocument
+  return structuredClone(typedExample)
 }
 
 describe('Task Graph Protocol v1 JSON Schema', () => {
