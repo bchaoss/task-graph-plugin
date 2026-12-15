@@ -1,8 +1,8 @@
+import type { TaskGraphDocument } from '../src'
 import Ajv2020 from 'ajv/dist/2020.js'
 import { describe, expect, it } from 'vitest'
 import example from '../examples/conditional-path.json'
 import schema from '../schema/task-graph-document.schema.json'
-import type { TaskGraphDocument } from '../src'
 
 const typedExample = {
   ...example,
@@ -24,7 +24,7 @@ function createDocument(): TaskGraphDocument {
   return structuredClone(typedExample)
 }
 
-describe('Task Graph Protocol v1 JSON Schema', () => {
+describe('task Graph Protocol v1 JSON Schema', () => {
   it('accepts the conditional path example', () => {
     expectValid(example)
   })
