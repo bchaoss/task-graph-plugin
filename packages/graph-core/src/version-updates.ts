@@ -1,5 +1,5 @@
-import type { Selection } from '../../protocol/src/selection'
 import type { DependencyExpression } from '../../protocol/src/dependency-expression'
+import type { Selection } from '../../protocol/src/selection'
 import type { TaskGraph } from '../../protocol/src/task-graph'
 
 function stableValue(value: unknown): string {

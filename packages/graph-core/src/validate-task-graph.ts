@@ -1,12 +1,12 @@
 import type { DependencyExpression } from '../../protocol/src/dependency-expression'
 import type { TaskGraph } from '../../protocol/src/task-graph'
 
-export type GraphValidationIssueCode =
-  | 'node.duplicate_id'
-  | 'dependency.unresolved_reference'
-  | 'dependency.duplicate_expression_id'
-  | 'dependency.duplicate_branch_id'
-  | 'dependency.cycle'
+export type GraphValidationIssueCode
+  = | 'node.duplicate_id'
+    | 'dependency.unresolved_reference'
+    | 'dependency.duplicate_expression_id'
+    | 'dependency.duplicate_branch_id'
+    | 'dependency.cycle'
 
 export interface GraphValidationIssue {
   code: GraphValidationIssueCode

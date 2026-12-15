@@ -1,8 +1,8 @@
 import type { Selection } from '../../protocol/src/selection'
 import type { TaskGraph } from '../../protocol/src/task-graph'
+import type { SelectionCalculation } from './selection'
 import { evaluateNodeDependencies } from './dependency-evaluation'
 import { validateSelection } from './selection'
-import type { SelectionCalculation } from './selection'
 
 export interface ExecutionEligibility {
   globally_executable: boolean

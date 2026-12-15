@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { test } from 'vitest'
+import { it } from 'vitest'
 import * as core from '../src/index.ts'
 
 function node(id, requires) {
@@ -29,37 +29,39 @@ function selection(overrides = {}) {
   }
 }
 
-const branchChoice = (branchId = 'a', taskNodeId = 'target', expressionId = 'choice') => ({
-  task_node_id: taskNodeId,
-  expression_id: expressionId,
-  branch_id: branchId,
-})
+function branchChoice(branchId = 'a', taskNodeId = 'target', expressionId = 'choice') {
+  return {
+    task_node_id: taskNodeId,
+    expression_id: expressionId,
+    branch_id: branchId,
+  }
+}
 
 const fixture = JSON.parse(readFileSync(new URL('../../protocol/examples/conditional-path.json', import.meta.url), 'utf8'))
 
-test('validates a valid DAG', () => {
+it('validates a valid DAG', () => {
   assert.equal(core.validateTaskGraph(graph([node('a'), node('b', [{ node_id: 'a' }])])).valid, true)
 })
 
-test('rejects duplicate node IDs', () => {
+it('rejects duplicate node IDs', () => {
   assert.ok(core.validateTaskGraph(graph([node('a'), node('a')])).issues.some(issue => issue.code === 'node.duplicate_id'))
 })
 
-test('rejects missing dependency references', () => {
+it('rejects missing dependency references', () => {
   assert.ok(core.validateTaskGraph(graph([node('a', [{ node_id: 'missing' }])])).issues.some(issue => issue.code === 'dependency.unresolved_reference'))
 })
 
-test('rejects self references and indirect cycles', () => {
+it('rejects self references and indirect cycles', () => {
   assert.ok(core.validateTaskGraph(graph([node('a', [{ node_id: 'a' }])])).issues.some(issue => issue.code === 'dependency.cycle'))
   assert.ok(core.validateTaskGraph(graph([node('a', [{ node_id: 'b' }]), node('b', [{ node_id: 'a' }])])).issues.some(issue => issue.code === 'dependency.cycle'))
 })
 
-test('detects cycles nested inside OR branches', () => {
+it('detects cycles nested inside OR branches', () => {
   const nested = graph([node('a', [orExpression('or', [{ branch_id: 'loop', requires: [{ node_id: 'a' }] }, { branch_id: 'ok', requires: [{ node_id: 'b' }] }])]), node('b')])
   assert.ok(core.validateTaskGraph(nested).issues.some(issue => issue.code === 'dependency.cycle'))
 })
 
-test('rejects duplicate expression and branch IDs in their defined scopes', () => {
+it('rejects duplicate expression and branch IDs in their defined scopes', () => {
   const duplicateExpression = graph([node('a', [orExpression('same'), orExpression('same')])])
   const duplicateBranch = graph([node('a', [orExpression('or', [
     { branch_id: 'same', requires: [{ node_id: 'b' }] },
@@ -69,14 +71,14 @@ test('rejects duplicate expression and branch IDs in their defined scopes', () =
   assert.ok(core.validateTaskGraph(duplicateBranch).issues.some(issue => issue.code === 'dependency.duplicate_branch_id'))
 })
 
-test('evaluates no prerequisites, one prerequisite, and implicit AND', () => {
+it('evaluates no prerequisites, one prerequisite, and implicit AND', () => {
   const value = graph([node('a'), node('b'), node('c', [{ node_id: 'a' }, { node_id: 'b' }])])
   assert.equal(core.evaluateNodeDependencies(value, 'a', [], []).satisfied, true)
   assert.equal(core.evaluateNodeDependencies(value, 'c', ['a'], []).satisfied, false)
   assert.equal(core.evaluateNodeDependencies(value, 'c', ['a', 'b'], []).satisfied, true)
 })
 
-test('requires an explicit OR choice and evaluates the chosen branch', () => {
+it('requires an explicit OR choice and evaluates the chosen branch', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])])
   const unresolved = core.evaluateNodeDependencies(value, 'target', ['a', 'b'], [])
   assert.equal(unresolved.satisfied, false)
@@ -85,9 +87,12 @@ test('requires an explicit OR choice and evaluates the chosen branch', () => {
   assert.equal(core.evaluateNodeDependencies(value, 'target', ['b'], [branchChoice('b')]).satisfied, true)
 })
 
-test('evaluates nested AND/OR expressions', () => {
+it('evaluates nested AND/OR expressions', () => {
   const value = graph([
-    node('a'), node('b'), node('c'), node('d'),
+    node('a'),
+    node('b'),
+    node('c'),
+    node('d'),
     node('target', [{ expression_id: 'outer', any_of: [
       { branch_id: 'ab', requires: [{ node_id: 'a' }, { node_id: 'b' }] },
       { branch_id: 'cd', requires: [{ node_id: 'c' }, { node_id: 'd' }] },
@@ -101,7 +106,7 @@ test('evaluates nested AND/OR expressions', () => {
   assert.equal(core.evaluateNodeDependencies(value, 'target', ['c'], [alternateChoice]).satisfied, false)
 })
 
-test('evaluates A AND (B OR D) without choosing an OR branch implicitly', () => {
+it('evaluates A AND (B OR D) without choosing an OR branch implicitly', () => {
   const value = graph([node('a'), node('b'), node('d'), node('target', [
     { node_id: 'a' },
     { expression_id: 'either', any_of: [
@@ -115,13 +120,13 @@ test('evaluates A AND (B OR D) without choosing an OR branch implicitly', () => 
   ]).satisfied, true)
 })
 
-test('calculates inferred prerequisites and preserves explicit nodes', () => {
+it('calculates inferred prerequisites and preserves explicit nodes', () => {
   const value = graph([node('a'), node('b', [{ node_id: 'a' }]), node('target', [{ node_id: 'b' }])])
   const result = core.calculateSelection(value, ['target', 'a'], [])
   assert.deepEqual(new Set(result.inferred_node_ids), new Set(['b']))
 })
 
-test('leaves unresolved OR prerequisites uninferred', () => {
+it('leaves unresolved OR prerequisites uninferred', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])])
   const result = core.calculateSelection(value, ['target'], [])
   assert.deepEqual(result.inferred_node_ids, [])
@@ -129,13 +134,13 @@ test('leaves unresolved OR prerequisites uninferred', () => {
   assert.equal(result.complete, false)
 })
 
-test('recursively infers the selected OR branch prerequisites', () => {
+it('recursively infers the selected OR branch prerequisites', () => {
   const value = graph([node('root'), node('a', [{ node_id: 'root' }]), node('b'), node('target', [orExpression()])])
   const result = core.calculateSelection(value, ['target'], [branchChoice()])
   assert.deepEqual(new Set(result.inferred_node_ids), new Set(['a', 'root']))
 })
 
-test('validates selection graph identity, inferred nodes, and OR choices', () => {
+it('validates selection graph identity, inferred nodes, and OR choices', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])])
   const invalid = selection({ selected_node_ids: ['target'], inferred_node_ids: ['a'], or_choices: [branchChoice('missing')] })
   const result = core.validateSelection(value, invalid)
@@ -145,7 +150,7 @@ test('validates selection graph identity, inferred nodes, and OR choices', () =>
   assert.equal(core.validateSelection(value, selection({ task_graph_id: 'other' })).valid, false)
 })
 
-test('rejects duplicate OR choices and unknown selected nodes', () => {
+it('rejects duplicate OR choices and unknown selected nodes', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])])
   const duplicate = selection({ selected_node_ids: ['target'], or_choices: [branchChoice('a'), branchChoice('b')] })
   const unknown = selection({ selected_node_ids: ['missing'] })
@@ -153,13 +158,13 @@ test('rejects duplicate OR choices and unknown selected nodes', () => {
   assert.ok(core.validateSelection(value, unknown).issues.some(issue => issue.code === 'selection.unknown_node'))
 })
 
-test('validates selected and inferred overlap', () => {
+it('validates selected and inferred overlap', () => {
   const value = graph([node('a')])
   const result = core.validateSelection(value, selection({ selected_node_ids: ['a'], inferred_node_ids: ['a'] }))
   assert.ok(result.issues.some(issue => issue.code === 'selection.selected_inferred_overlap'))
 })
 
-test('increments selection version when an OR branch changes', () => {
+it('increments selection version when an OR branch changes', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])])
   const initial = selection({ selected_node_ids: ['target'], or_choices: [branchChoice('a')] })
   const updated = core.updateSelection(value, initial, { or_choices: [branchChoice('b')] })
@@ -168,7 +173,7 @@ test('increments selection version when an OR branch changes', () => {
   assert.deepEqual(updated.inferred_node_ids, ['b'])
 })
 
-test('creates and updates selections with version semantics', () => {
+it('creates and updates selections with version semantics', () => {
   const value = graph([node('a'), node('b', [{ node_id: 'a' }])])
   const initial = core.createSelection(value)
   assert.equal(initial.version, 1)
@@ -182,7 +187,7 @@ test('creates and updates selections with version semantics', () => {
   assert.equal(reverted.version, 3)
 })
 
-test('derives edges from dependency expressions without storing them', () => {
+it('derives edges from dependency expressions without storing them', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])])
   assert.deepEqual(core.deriveEdges(value), [
     { source: 'a', target: 'target', expression_ids: ['choice'], branch_ids: ['a'] },
@@ -190,7 +195,7 @@ test('derives edges from dependency expressions without storing them', () => {
   ])
 })
 
-test('distinguishes local and global executability for partial selections', () => {
+it('distinguishes local and global executability for partial selections', () => {
   const value = graph([node('independent'), node('a'), node('b'), node('target', [orExpression()])])
   const partial = selection({ selected_node_ids: ['independent', 'target'] })
   const eligibility = core.getExecutionEligibility(value, partial)
@@ -199,27 +204,27 @@ test('distinguishes local and global executability for partial selections', () =
   assert.equal(eligibility.globally_executable, false)
 })
 
-test('requires prerequisite closure to be executable locally', () => {
+it('requires prerequisite closure to be executable locally', () => {
   const value = graph([node('root', [orExpression('root-choice')]), node('target', [{ node_id: 'root' }]), node('a'), node('b')])
   const partial = selection({ selected_node_ids: ['target'] })
   const eligibility = core.getExecutionEligibility(value, partial)
   assert.equal(eligibility.locally_executable, false)
 })
 
-test('supports multiple independent starting paths', () => {
+it('supports multiple independent starting paths', () => {
   const value = graph([node('first'), node('second')])
   const current = selection({ selected_node_ids: ['first', 'second'] })
   assert.equal(core.getExecutionEligibility(value, current).globally_executable, true)
 })
 
-test('does not authorize an invalid selection for local execution', () => {
+it('does not authorize an invalid selection for local execution', () => {
   const value = graph([node('a'), node('b', [{ node_id: 'a' }])])
   const invalid = selection({ selected_node_ids: ['b'] })
   const result = core.confirmExecution(value, invalid, 'local')
   assert.equal(result.confirmed, false)
 })
 
-test('allows local confirmation of an executable subset in a partial selection', () => {
+it('allows local confirmation of an executable subset in a partial selection', () => {
   const value = graph([node('independent'), node('a'), node('b'), node('target', [orExpression()])])
   const partial = selection({ selected_node_ids: ['independent', 'target'] })
   const result = core.confirmExecution(value, partial, 'local')
@@ -228,7 +233,7 @@ test('allows local confirmation of an executable subset in a partial selection',
   assert.equal(core.getExecutionEligibility(value, result.selection).globally_executable, false)
 })
 
-test('confirms local and global scopes independently and binds both versions', () => {
+it('confirms local and global scopes independently and binds both versions', () => {
   const value = graph([node('a')])
   const current = selection({ selected_node_ids: ['a'] })
   const local = core.confirmExecution(value, current, 'local')
@@ -240,14 +245,14 @@ test('confirms local and global scopes independently and binds both versions', (
   assert.equal(core.validateExecutionConfirmations(value, global.selection).valid, true)
 })
 
-test('rejects confirmation when the requested scope is not executable', () => {
+it('rejects confirmation when the requested scope is not executable', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])])
   const result = core.confirmExecution(value, selection({ selected_node_ids: ['target'] }), 'global')
   assert.equal(result.confirmed, false)
   assert.ok(result.issues.some(issue => issue.code === 'confirmation.not_executable'))
 })
 
-test('invalidates both confirmations after graph or selection version changes', () => {
+it('invalidates both confirmations after graph or selection version changes', () => {
   const value = graph([node('a')])
   const confirmed = core.confirmExecution(value, selection({ selected_node_ids: ['a'] }), 'global').selection
   const graphChanged = core.applyTaskGraphUpdate(value, { ...value, title: 'Changed' }, confirmed)
@@ -258,7 +263,7 @@ test('invalidates both confirmations after graph or selection version changes', 
   assert.equal(selectionChanged.execution_confirmation, undefined)
 })
 
-test('invalidates confirmations when selection is recalculated against a new graph version', () => {
+it('invalidates confirmations when selection is recalculated against a new graph version', () => {
   const value = graph([node('a')])
   const confirmed = core.confirmExecution(value, selection({ selected_node_ids: ['a'] }), 'global').selection
   const updated = core.updateSelection({ ...value, version: 2 }, confirmed, { selected_node_ids: ['a'] })
@@ -266,7 +271,7 @@ test('invalidates confirmations when selection is recalculated against a new gra
   assert.equal(updated.execution_confirmation, undefined)
 })
 
-test('does not bump graph version for presentation or recommendation changes', () => {
+it('does not bump graph version for presentation or recommendation changes', () => {
   const value = graph([node('a')])
   const presentation = core.applyTaskGraphUpdate(value, { ...value, presentation: { x: 1 } }, selection())
   const recommendation = core.applyTaskGraphUpdate(value, { ...value, recommendations: [{ id: 'r', node_ids: ['a'] }] }, selection())
@@ -275,7 +280,7 @@ test('does not bump graph version for presentation or recommendation changes', (
   assert.equal(presentation.semantic_change, false)
 })
 
-test('bumps graph version when task descriptions and dependencies change', () => {
+it('bumps graph version when task descriptions and dependencies change', () => {
   const value = graph([node('a'), node('b')])
   const description = core.applyTaskGraphUpdate(value, { ...value, nodes: [{ ...value.nodes[0], description: 'Changed' }, value.nodes[1]] }, selection())
   const dependency = core.applyTaskGraphUpdate(value, { ...value, nodes: [value.nodes[0], { ...value.nodes[1], requires: [{ node_id: 'a' }] }] }, selection())
@@ -283,14 +288,14 @@ test('bumps graph version when task descriptions and dependencies change', () =>
   assert.equal(dependency.task_graph.version, 2)
 })
 
-test('rejects stale confirmation bindings even when the old record is retained', () => {
+it('rejects stale confirmation bindings even when the old record is retained', () => {
   const value = graph([node('a')])
   const confirmed = core.confirmExecution(value, selection({ selected_node_ids: ['a'] }), 'global').selection
   assert.equal(core.validateExecutionConfirmation({ ...value, version: 2 }, confirmed, 'global'), false)
   assert.equal(core.validateExecutionConfirmation(value, { ...confirmed, version: 2 }, 'global'), false)
 })
 
-test('bumps graph version for semantic and extension changes', () => {
+it('bumps graph version for semantic and extension changes', () => {
   const value = graph([node('a')])
   const title = core.applyTaskGraphUpdate(value, { ...value, title: 'Changed' }, selection())
   const extension = core.applyTaskGraphUpdate(value, { ...value, extensions: { instructions: 'Do work' } }, selection())
@@ -298,14 +303,14 @@ test('bumps graph version for semantic and extension changes', () => {
   assert.equal(extension.task_graph.version, 2)
 })
 
-test('keeps confirmation on presentation-only updates', () => {
+it('keeps confirmation on presentation-only updates', () => {
   const value = graph([node('a')])
   const confirmed = core.confirmExecution(value, selection({ selected_node_ids: ['a'] }), 'global').selection
   const updated = core.applyTaskGraphUpdate(value, { ...value, presentation: { color: 'blue' } }, confirmed)
   assert.ok(updated.selection.execution_confirmation.global)
 })
 
-test('validates the Protocol conditional-path example end to end', () => {
+it('validates the Protocol conditional-path example end to end', () => {
   const result = core.validateTaskGraphDocument(fixture)
   assert.equal(result.valid, true, JSON.stringify(result.issues))
   const eligibility = core.getExecutionEligibility(fixture.task_graph, fixture.selection)
@@ -313,7 +318,7 @@ test('validates the Protocol conditional-path example end to end', () => {
   assert.deepEqual(new Set(fixture.selection.inferred_node_ids), new Set(['prepare', 'deploy-cloud']))
 })
 
-test('accepts valid recommendation references without treating them as user choices', () => {
+it('accepts valid recommendation references without treating them as user choices', () => {
   const value = graph([node('a'), node('b'), node('target', [orExpression()])], {
     recommendations: [{
       id: 'route-a',
@@ -327,7 +332,7 @@ test('accepts valid recommendation references without treating them as user choi
   assert.deepEqual(document.selection.or_choices, [])
 })
 
-test('rejects invalid recommendation node and OR references', () => {
+it('rejects invalid recommendation node and OR references', () => {
   const value = graph([node('a')], { recommendations: [{ id: 'r', node_ids: ['missing'], or_choices: [branchChoice()] }] })
   const document = { protocol_version: '1.0.0', task_graph: value, selection: selection() }
   const result = core.validateTaskGraphDocument(document)
