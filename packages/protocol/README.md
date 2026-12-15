@@ -12,6 +12,14 @@ This package defines the versioned data contract shared by Task Graph producers,
 
 A document contains a `protocol_version`, one `task_graph`, and its current `selection`. The graph and selection have independent integer versions, both starting at `1`.
 
+## Task node semantics
+
+`id`, `title`, and `description` are required. `type` is optional and remains an open string; unknown types carry no special behavior in v1. `extensions` carries execution-related details without adding protocol-defined fields, while `presentation` carries display-only data. Changes to task meaning, including execution-relevant extension data, increment the Task Graph version; presentation-only changes do not.
+
+## Recommendation semantics
+
+Recommendations are optional suggestions stored on the Task Graph. Their node and OR-branch references must resolve during semantic validation. Recommendation changes do not increment the Task Graph version and never count as user selection or execution authorization.
+
 ## Dependency semantics
 
 A node's optional `requires` array is an implicit AND: every expression in the array must be satisfied. A `node_id` expression references a prerequisite node. An `any_of` expression is an OR group; one branch must be satisfied. Each branch has its own `requires` array, so nested AND/OR expressions are supported.
@@ -29,11 +37,11 @@ A selection may be partial. Selecting a path does not authorize execution.
 
 ## Version rules
 
-The Protocol uses SemVer. The initial version is `1.0.0`.
+The Protocol uses the numeric `MAJOR.MINOR.PATCH` form of SemVer. The initial version is `1.0.0`; each component is a non-negative integer without leading zeroes.
 
 Task Graph and Selection use independent positive integer versions, initially `1`. Changes to task meaning, graph structure, or dependencies increment the Task Graph version. Presentation-only changes do not. Changes to the user's selected path increment the Selection version. Returning to a previous selection still increments the version.
 
-Any change to either bound version invalidates both execution confirmations. Graph and selection timestamps are not part of v1.
+Any change to either bound version invalidates both execution confirmations. Global and local confirmations may coexist and each stores both bound versions. Executability is derived and is not persisted. Graph and selection timestamps are not part of v1.
 
 ## Semantic validation
 
@@ -48,7 +56,7 @@ The JSON Schema validates document shape. A semantic validator (implemented outs
 - Recommendation references resolve to nodes and valid OR branches.
 - Confirmation bindings match the current graph and selection versions, and the corresponding execution eligibility has been established.
 
-The schema intentionally does not attempt to express graph algorithms or cross-object consistency rules.
+The schema intentionally validates document shape and local field constraints only. It does not enforce uniqueness across node or expression collections, reference resolution, DAG structure, dependency satisfaction, selection completeness, or execution eligibility. Those checks belong to Graph Core. TypeScript types provide compile-time structure; the JSON Schema remains the runtime validation contract for exchanged JSON.
 
 ## Scope
 

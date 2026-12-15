@@ -212,6 +212,7 @@ describe('Task Graph Protocol v1 JSON Schema', () => {
     ['missing selection', (document: TaskGraphDocument) => delete (document as Partial<TaskGraphDocument>).selection],
     ['unknown document property', (document: TaskGraphDocument) => Object.assign(document, { unexpected: true })],
     ['invalid protocol version format', (document: TaskGraphDocument) => { document.protocol_version = '1.0' as TaskGraphDocument['protocol_version'] }],
+    ['protocol version with leading zero', (document: TaskGraphDocument) => { document.protocol_version = '01.0.0' as TaskGraphDocument['protocol_version'] }],
     ['wrong graph version type', (document: TaskGraphDocument) => { document.task_graph.version = '1' as unknown as number }],
     ['empty graph ID', (document: TaskGraphDocument) => { document.task_graph.id = '' }],
     ['zero graph version', (document: TaskGraphDocument) => { document.task_graph.version = 0 }],
