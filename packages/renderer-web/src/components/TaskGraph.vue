@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OrChoice, Selection, TaskGraphDocument } from '../../../protocol/src'
 import type { TaskGraphRendererProps } from '../types'
+import type { GraphNodeData } from '../utils/graph-view'
 import { Button } from '@ui-sdk/vue/button'
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import {
@@ -25,7 +26,6 @@ import { computed, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
 import schema from '../../../protocol/schema/task-graph-document.schema.json'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
-import type { GraphNodeData } from '../utils/graph-view'
 import {
   buildGraphElements,
   getBranchChoicesForNode,
