@@ -4,8 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h } from 'vue'
 import TaskGraphRenderer from '../src/components/TaskGraph.vue'
 
-vi.mock('@vue-flow/core', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('@vue-flow/core')>()
+vi.mock('@xyflow/vue', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@xyflow/vue')>()
 
   return {
     ...actual,
@@ -94,7 +94,7 @@ describe('taskGraphRenderer', () => {
 
     await wrapper.get('button').trigger('click')
 
-    expect(wrapper.emitted('selection-confirm')).toEqual([[document.selection]])
+    expect(wrapper.emitted('selectionConfirm')).toEqual([[document.selection]])
   })
 
   it('does not show the confirmation action in readonly mode', () => {

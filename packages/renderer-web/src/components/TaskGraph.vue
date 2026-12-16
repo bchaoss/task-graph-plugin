@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { OrChoice, Selection, TaskGraphDocument } from '../../../protocol/src'
 import type { TaskGraphRendererProps } from '../types'
+import type { GraphNodeData } from '../utils/graph-view'
 import { Button } from '@ui-sdk/vue/button'
 import { Checkbox, CheckboxGroup, CheckboxIndicator } from '@ui-sdk/vue/checkbox'
 import {
@@ -19,9 +20,9 @@ import {
 } from '@ui-sdk/vue/menu'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
-import { Controls, useVueFlow, VueFlow } from '@vue-flow/core'
+import { Controls, useVueFlow, VueFlow } from '@xyflow/vue'
 import Ajv2020 from 'ajv/dist/2020'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
 import schema from '../../../protocol/schema/task-graph-document.schema.json'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
@@ -38,10 +39,10 @@ const props = withDefaults(defineProps<TaskGraphRendererProps>(), {
 
 const emit = defineEmits<{
   'update:document': [document: TaskGraphDocument]
-  'selection-change': [selection: Selection]
-  'selection-confirm': [selection: Selection]
-  'node-expand': [payload: { node_id: string }]
-  'node-reference': [payload: { node_id: string }]
+  'selectionChange': [selection: Selection]
+  'selectionConfirm': [selection: Selection]
+  'nodeExpand': [payload: { node_id: string }]
+  'nodeReference': [payload: { node_id: string }]
 }>()
 
 const { showDescriptions } = useRendererPreferences()
@@ -84,7 +85,7 @@ const currentCompareNode = computed(() => graph.value.nodes.find(node => node.id
 
 function fitGraph() {
   if (graph.value.nodes.length)
-    nextTick(() => fitView({ padding: 0.18 }))
+    fitView({ padding: '8%' })
 }
 
 watch(() => [props.document.task_graph.id, props.document.task_graph.version] as const, () => {
@@ -98,7 +99,7 @@ watch(showDescriptions, fitGraph)
 function commitSelection(next: Selection) {
   const document = { ...props.document, selection: next }
   emit('update:document', document)
-  emit('selection-change', next)
+  emit('selectionChange', next)
 }
 
 function applySelection(selectedNodeIds: string[], orChoices: OrChoice[]) {
@@ -145,7 +146,7 @@ function toggleNode(nodeId: string) {
 }
 
 function confirmSelection() {
-  emit('selection-confirm', selection.value)
+  emit('selectionConfirm', selection.value)
 }
 
 function openComparison(nodeId: string) {
@@ -178,9 +179,9 @@ function handleNodeAction(action: string, nodeId: string) {
   if (action === 'compare')
     openComparison(nodeId)
   if (action === 'expand')
-    emit('node-expand', { node_id: nodeId })
+    emit('nodeExpand', { node_id: nodeId })
   if (action === 'reference')
-    emit('node-reference', { node_id: nodeId })
+    emit('nodeReference', { node_id: nodeId })
 }
 
 function nodeClass(data: { selected: boolean, inferred: boolean, recommended: boolean }) {
@@ -242,13 +243,14 @@ function nodeCountLabel() {
           :nodes-draggable="false"
           :nodes-connectable="false"
           :elements-selectable="false"
-          :fit-view-on-init="true"
+          :fit-view="true"
+          :fit-view-options="{ padding: '8%' }"
           :min-zoom="0.25"
           :max-zoom="1.8"
         >
           <Controls position="bottom-right" />
 
-          <template #node-default="{ data }">
+          <template #node-default="{ data }: { data: GraphNodeData }">
             <Menu @action="(action: string) => handleNodeAction(action, data.id)">
               <MenuContextTrigger
                 class="tg-node-context"

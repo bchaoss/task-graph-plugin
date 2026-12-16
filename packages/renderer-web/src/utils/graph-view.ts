@@ -1,10 +1,10 @@
-import type { Edge, Node } from '@vue-flow/core'
+import type { Edge, Node } from '@xyflow/vue'
 import type { OrChoice, TaskGraph, TaskNode } from '../../../protocol/src'
 import dagre from '@dagrejs/dagre'
-import { MarkerType, Position } from '@vue-flow/core'
+import { MarkerType, Position } from '@xyflow/vue'
 import { deriveEdges } from '../../../graph-core/src'
 
-export interface GraphNodeData extends TaskNode {
+export interface GraphNodeData extends TaskNode, Record<string, unknown> {
   selected: boolean
   inferred: boolean
   recommended: boolean
