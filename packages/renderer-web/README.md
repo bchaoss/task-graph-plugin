@@ -7,18 +7,23 @@ A host-independent Vue renderer for Task Graph Protocol documents. The package a
 Import the component and its stylesheet from the consuming Vue application:
 
 ```ts
+import { VueFlowProvider } from '@xyflow/vue'
 import { TaskGraphRenderer } from './packages/renderer-web/src'
 import './packages/renderer-web/src/main.css'
 ```
 
 ```vue
-<TaskGraphRenderer
-  v-model:document="document"
-  @selection-confirm="handleSelection"
-  @node-expand="handleNodeExpand"
-  @node-reference="handleNodeReference"
-/>
+<VueFlowProvider>
+  <TaskGraphRenderer
+    v-model:document="document"
+    @selection-confirm="handleSelection"
+    @node-expand="handleNodeExpand"
+    @node-reference="handleNodeReference"
+  />
+</VueFlowProvider>
 ```
+
+Each renderer instance must be a descendant of its own `VueFlowProvider`. Vue Flow 2 no longer uses a global flow registry; the provider supplies the instance consumed by the renderer's `useVueFlow()` calls.
 
 The consumer owns the document and decides what each emitted event means in its environment. The renderer updates only the Protocol `selection` and reports user intent. It supports `readonly` for display-only embedding.
 
