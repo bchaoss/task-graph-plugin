@@ -94,7 +94,7 @@ describe('taskGraphRenderer', () => {
 
     await wrapper.get('button').trigger('click')
 
-    expect(wrapper.emitted('selection-confirm')).toEqual([[document.selection]])
+    expect(wrapper.emitted('selectionConfirm')).toEqual([[document.selection]])
   })
 
   it('does not show the confirmation action in readonly mode', () => {
