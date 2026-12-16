@@ -25,6 +25,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
 import schema from '../../../protocol/schema/task-graph-document.schema.json'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
+import type { GraphNodeData } from '../utils/graph-view'
 import {
   buildGraphElements,
   getBranchChoicesForNode,
@@ -248,7 +249,7 @@ function nodeCountLabel() {
         >
           <Controls position="bottom-right" />
 
-          <template #node-default="{ data }">
+          <template #node-default="{ data }: { data: GraphNodeData }">
             <Menu @action="(action: string) => handleNodeAction(action, data.id)">
               <MenuContextTrigger
                 class="tg-node-context"
