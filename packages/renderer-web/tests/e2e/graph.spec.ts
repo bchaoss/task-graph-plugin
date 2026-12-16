@@ -5,10 +5,12 @@ test('renders the graph and confirms a node selection', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Prepare a project for release' })).toBeVisible()
 
-  const node = page.locator('.tg-node')
-  await expect(node).toContainText('Prepare the application')
+  const node = page.getByRole('button', {
+    name: 'Prepare the application, open step actions',
+  })
+  await expect(node).toBeVisible()
   await node.click()
-  await expect(node).toHaveClass(/is-selected/)
+  await expect(node.locator('article')).toHaveClass(/is-selected/)
 
   const confirmButton = page.locator('.tg-confirm-button').first()
   await expect(confirmButton).toBeEnabled()
