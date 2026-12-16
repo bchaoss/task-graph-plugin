@@ -201,6 +201,10 @@
   background: transparent;
 }
 
+.tg-canvas .vue-flow__pane::before {
+  pointer-events: none;
+}
+
 /* stylelint-disable-next-line selector-class-pattern */
 .tg-canvas .vue-flow__node.tg-flow-node {
   z-index: 2;
