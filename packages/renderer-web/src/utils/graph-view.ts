@@ -4,7 +4,7 @@ import dagre from '@dagrejs/dagre'
 import { MarkerType, Position } from '@xyflow/vue'
 import { deriveEdges } from '../../../graph-core/src'
 
-export interface GraphNodeData extends TaskNode {
+export interface GraphNodeData extends TaskNode, Record<string, unknown> {
   selected: boolean
   inferred: boolean
   recommended: boolean
