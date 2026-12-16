@@ -1,5 +1,5 @@
-@import '@ui-sdk/core/layer.css';
-@import '@xyflow/vue/style.css';
+@import url('@ui-sdk/core/layer.css');
+@import url('@xyflow/vue/style.css');
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -9,10 +9,11 @@
   --tg-ink: #202b3c;
   --tg-muted: #718096;
   --tg-line: #e6eaf0;
-  --tg-surface: #ffffff;
+  --tg-surface: #fff;
   --tg-canvas: #f8fafc;
   --tg-accent: #3569a8;
   --tg-accent-soft: #edf4fc;
+
   color-scheme: light;
   color: var(--tg-ink);
   width: 100%;
@@ -122,16 +123,16 @@
   transition: background 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
-.tg-confirm-button:hover:not(:disabled) {
-  border-color: #285789;
-  background: #285789;
-}
-
 .tg-confirm-button:disabled {
   border-color: #d8dee7;
   background: #e9edf2;
   color: #99a3b1;
   cursor: not-allowed;
+}
+
+.tg-confirm-button:hover:not(:disabled) {
+  border-color: #285789;
+  background: #285789;
 }
 
 .tg-confirm-count {
@@ -200,6 +201,7 @@
   background: transparent;
 }
 
+/* stylelint-disable-next-line selector-class-pattern */
 .tg-canvas .vue-flow__node.tg-flow-node {
   padding: 0;
   border: 0;
@@ -555,7 +557,7 @@
   outline-offset: 2px;
 }
 
-@media (max-width: 620px) {
+@media (width <= 620px) {
   .tg-toolbar {
     flex-direction: column;
     align-items: stretch;
