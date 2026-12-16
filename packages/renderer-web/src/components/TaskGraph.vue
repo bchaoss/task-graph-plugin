@@ -39,10 +39,10 @@ const props = withDefaults(defineProps<TaskGraphRendererProps>(), {
 
 const emit = defineEmits<{
   'update:document': [document: TaskGraphDocument]
-  'selection-change': [selection: Selection]
-  'selection-confirm': [selection: Selection]
-  'node-expand': [payload: { node_id: string }]
-  'node-reference': [payload: { node_id: string }]
+  'selectionChange': [selection: Selection]
+  'selectionConfirm': [selection: Selection]
+  'nodeExpand': [payload: { node_id: string }]
+  'nodeReference': [payload: { node_id: string }]
 }>()
 
 const { showDescriptions } = useRendererPreferences()
@@ -99,7 +99,7 @@ watch(showDescriptions, fitGraph)
 function commitSelection(next: Selection) {
   const document = { ...props.document, selection: next }
   emit('update:document', document)
-  emit('selection-change', next)
+  emit('selectionChange', next)
 }
 
 function applySelection(selectedNodeIds: string[], orChoices: OrChoice[]) {
@@ -146,7 +146,7 @@ function toggleNode(nodeId: string) {
 }
 
 function confirmSelection() {
-  emit('selection-confirm', selection.value)
+  emit('selectionConfirm', selection.value)
 }
 
 function openComparison(nodeId: string) {
@@ -179,9 +179,9 @@ function handleNodeAction(action: string, nodeId: string) {
   if (action === 'compare')
     openComparison(nodeId)
   if (action === 'expand')
-    emit('node-expand', { node_id: nodeId })
+    emit('nodeExpand', { node_id: nodeId })
   if (action === 'reference')
-    emit('node-reference', { node_id: nodeId })
+    emit('nodeReference', { node_id: nodeId })
 }
 
 function nodeClass(data: { selected: boolean, inferred: boolean, recommended: boolean }) {
