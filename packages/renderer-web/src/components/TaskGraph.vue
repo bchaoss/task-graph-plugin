@@ -21,7 +21,7 @@ import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
 import { Controls, useVueFlow, VueFlow } from '@xyflow/vue'
 import Ajv2020 from 'ajv/dist/2020'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
 import schema from '../../../protocol/schema/task-graph-document.schema.json'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
@@ -85,7 +85,7 @@ const currentCompareNode = computed(() => graph.value.nodes.find(node => node.id
 
 function fitGraph() {
   if (graph.value.nodes.length)
-    nextTick(() => fitView({ padding: 0.18 }))
+    fitView({ padding: '8%' })
 }
 
 watch(() => [props.document.task_graph.id, props.document.task_graph.version] as const, () => {
@@ -243,7 +243,8 @@ function nodeCountLabel() {
           :nodes-draggable="false"
           :nodes-connectable="false"
           :elements-selectable="false"
-          :fit-view-on-init="true"
+          :fit-view="true"
+          :fit-view-options="{ padding: '8%' }"
           :min-zoom="0.25"
           :max-zoom="1.8"
         >
