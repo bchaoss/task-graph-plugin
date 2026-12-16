@@ -19,7 +19,7 @@ import {
 } from '@ui-sdk/vue/menu'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
-import { Controls, useVueFlow, VueFlow } from '@vue-flow/core'
+import { Controls, useVueFlow, VueFlow } from '@xyflow/vue'
 import Ajv2020 from 'ajv/dist/2020'
 import { computed, nextTick, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'

@@ -1,6 +1,5 @@
 @import '@ui-sdk/core/layer.css';
-@import '@vue-flow/core/dist/style.css';
-@import '@vue-flow/core/dist/theme-default.css';
+@import '@xyflow/vue/style.css';
 
 *, *::before, *::after {
   box-sizing: border-box;

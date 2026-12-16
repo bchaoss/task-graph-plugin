@@ -1,5 +1,5 @@
 import type { TaskGraphDocument } from '../../../protocol/src'
-import { VueFlowProvider } from '@vue-flow/core'
+import { VueFlowProvider } from '@xyflow/vue'
 import { createApp, defineComponent, h, ref } from 'vue'
 import { PROTOCOL_VERSION } from '../../../protocol/src'
 import TaskGraphRenderer from '../../src/components/TaskGraph.vue'
