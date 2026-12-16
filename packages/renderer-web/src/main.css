@@ -201,7 +201,7 @@
   background: transparent;
 }
 
-.tg-canvas .vue-flow__pane::before {
+.tg-canvas .vue-flow__pane {
   pointer-events: none;
 }
 
@@ -213,6 +213,10 @@
   border-radius: 10px;
   background: transparent;
   box-shadow: none;
+  pointer-events: auto;
+}
+
+.tg-canvas .vue-flow__panel {
   pointer-events: auto;
 }
 
