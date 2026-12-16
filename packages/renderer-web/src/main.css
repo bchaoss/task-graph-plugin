@@ -201,23 +201,13 @@
   background: transparent;
 }
 
-.tg-canvas .vue-flow__pane {
-  pointer-events: none;
-}
-
 /* stylelint-disable-next-line selector-class-pattern */
 .tg-canvas .vue-flow__node.tg-flow-node {
-  z-index: 2;
   padding: 0;
   border: 0;
   border-radius: 10px;
   background: transparent;
   box-shadow: none;
-  pointer-events: auto;
-}
-
-.tg-canvas .vue-flow__panel {
-  pointer-events: auto;
 }
 
 .tg-node-context {
