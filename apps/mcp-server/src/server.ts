@@ -100,11 +100,19 @@ export function createTaskGraphServer(): McpServer {
     server,
     'Task Graph Renderer',
     RESOURCE_URI,
-    { mimeType: RESOURCE_MIME_TYPE },
+    {
+      mimeType: RESOURCE_MIME_TYPE,
+      _meta: { ui: { csp: {} } },
+    },
     async () => {
       const html = await readFile(rendererHtmlUrl, 'utf8')
       return {
-        contents: [{ uri: RESOURCE_URI, mimeType: RESOURCE_MIME_TYPE, text: html }],
+        contents: [{
+          uri: RESOURCE_URI,
+          mimeType: RESOURCE_MIME_TYPE,
+          text: html,
+          _meta: { ui: { csp: {} } },
+        }],
       }
     },
   )
