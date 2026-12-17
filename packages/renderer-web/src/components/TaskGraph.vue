@@ -20,7 +20,7 @@ import {
 } from '@ui-sdk/vue/menu'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
-import { Controls, useVueFlow, VueFlow } from '@xyflow/vue'
+import { Controls, Handle, Position, useVueFlow, VueFlow } from '@xyflow/vue'
 import { computed, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
@@ -248,6 +248,12 @@ function nodeCountLabel() {
           <Controls position="bottom-right" />
 
           <template #node-default="{ data }: { data: GraphNodeData }">
+            <Handle
+              type="target"
+              :position="Position.Top"
+              :connectable="false"
+              :style="{ opacity: 0 }"
+            />
             <Menu @action="(action: string) => handleNodeAction(action, data.id)">
               <MenuContextTrigger
                 class="tg-node-context"
@@ -300,6 +306,12 @@ function nodeCountLabel() {
                 </MenuItem>
               </MenuContent>
             </Menu>
+            <Handle
+              type="source"
+              :position="Position.Bottom"
+              :connectable="false"
+              :style="{ opacity: 0 }"
+            />
           </template>
         </VueFlow>
       </div>
