@@ -1,10 +1,9 @@
 import type { TaskGraph, TaskGraphDocument } from '../../../packages/protocol/src'
+import { readFile } from 'node:fs/promises'
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server'
 import { McpServer } from '@modelcontextprotocol/server'
 import Ajv2020 from 'ajv/dist/2020.js'
-import { readFile } from 'node:fs/promises'
 import { z } from 'zod'
-import schema from '../../../packages/protocol/schema/task-graph-document.schema.json'
 import {
   applyTaskGraphUpdate,
   confirmExecution,
@@ -12,6 +11,7 @@ import {
   updateSelection,
   validateTaskGraphDocument,
 } from '../../../packages/graph-core/src'
+import schema from '../../../packages/protocol/schema/task-graph-document.schema.json'
 
 const RESOURCE_URI = 'ui://task-graph/renderer.html'
 const rendererHtmlUrl = new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url)

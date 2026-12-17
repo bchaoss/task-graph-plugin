@@ -84,11 +84,11 @@ const Root = defineComponent({
       document.value
         ? h(VueFlowProvider, null, {
             default: () => h(TaskGraphRenderer, {
-              document: document.value!,
+              'document': document.value!,
               'onUpdate:document': (next: TaskGraphDocument) => {
                 document.value = next
               },
-              onSelectionChange: (selection: TaskGraphDocument['selection']) => {
+              'onSelectionChange': (selection: TaskGraphDocument['selection']) => {
                 if (document.value) {
                   const next = { ...document.value, selection }
                   document.value = next
@@ -98,7 +98,7 @@ const Root = defineComponent({
                   )
                 }
               },
-              onSelectionConfirm: (selection: TaskGraphDocument['selection']) => {
+              'onSelectionConfirm': (selection: TaskGraphDocument['selection']) => {
                 if (document.value) {
                   const next = { ...document.value, selection }
                   document.value = next
@@ -108,8 +108,8 @@ const Root = defineComponent({
                   )
                 }
               },
-              onNodeExpand: ({ node_id }: { node_id: string }) => void requestNodeAction('expand', node_id),
-              onNodeReference: ({ node_id }: { node_id: string }) => void requestNodeAction('reference', node_id),
+              'onNodeExpand': ({ node_id }: { node_id: string }) => void requestNodeAction('expand', node_id),
+              'onNodeReference': ({ node_id }: { node_id: string }) => void requestNodeAction('reference', node_id),
             }),
           })
         : h('p', { role: 'status', class: 'adapter-status' }, status.value),

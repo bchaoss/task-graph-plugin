@@ -1,7 +1,7 @@
 {
   "name": "@task-graph/mcp-server",
-  "private": true,
   "type": "module",
+  "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
     "stdio": "tsx src/stdio.ts"
