@@ -43,8 +43,10 @@ const Root = defineComponent({
 
     async function updateModelContext(next: TaskGraphDocument, summary: string) {
       try {
+        const document = JSON.parse(JSON.stringify(next)) as TaskGraphDocument
+
         await app.updateModelContext({
-          structuredContent: { document: next },
+          structuredContent: { document },
           content: [{ type: 'text', text: summary }],
         })
         status.value = ''
