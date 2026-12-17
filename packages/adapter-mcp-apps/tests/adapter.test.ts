@@ -7,7 +7,7 @@ const appInstances = vi.hoisted(() => [] as Array<{
   updateModelContext: ReturnType<typeof vi.fn>
   sendMessage: ReturnType<typeof vi.fn>
   emit: (event: string, payload: unknown) => void
-}>())
+}>)
 
 vi.mock('@modelcontextprotocol/ext-apps', () => ({
   App: class {
