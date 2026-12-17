@@ -41,18 +41,38 @@ const Root = defineComponent({
       }
     })
 
-    async function updateModelContext(next: TaskGraphDocument, summary: string) {
-      try {
-        const document = JSON.parse(JSON.stringify(next)) as TaskGraphDocument
+    async function sendSelection(selection: TaskGraphDocument['selection']) {
+      if (!document.value || busy.value)
+        return
+      const selectedNodes = selection.selected_node_ids.map((id) => {
+        const node = document.value?.task_graph.nodes.find(item => item.id === id)
+        return node ? { id, title: node.title } : { id }
+      })
 
-        await app.updateModelContext({
-          structuredContent: { document },
-          content: [{ type: 'text', text: summary }],
+      busy.value = true
+      try {
+        await app.sendMessage({
+          role: 'user',
+          content: [{
+            type: 'text',
+            text: [
+              'The user confirmed this Task Graph selection. Treat it as the current selected path:',
+              JSON.stringify({
+                selected_nodes: selectedNodes,
+                inferred_node_ids: selection.inferred_node_ids,
+                or_choices: selection.or_choices,
+              }),
+              'Use this selection as context for the next response. This is not authorization to execute tasks.',
+            ].join('\n'),
+          }],
         })
         status.value = ''
       }
       catch (error) {
         status.value = error instanceof Error ? error.message : String(error)
+      }
+      finally {
+        busy.value = false
       }
     }
 
@@ -91,24 +111,11 @@ const Root = defineComponent({
                 document.value = next
               },
               'onSelectionChange': (selection: TaskGraphDocument['selection']) => {
-                if (document.value) {
-                  const next = { ...document.value, selection }
-                  document.value = next
-                  void updateModelContext(
-                    next,
-                    'The Task Graph selection has changed. Use this updated document as the current graph state.',
-                  )
-                }
+                if (document.value)
+                  document.value = { ...document.value, selection }
               },
               'onSelectionConfirm': (selection: TaskGraphDocument['selection']) => {
-                if (document.value) {
-                  const next = { ...document.value, selection }
-                  document.value = next
-                  void updateModelContext(
-                    next,
-                    'The user confirmed the current Task Graph selection. This is not authorization to execute tasks.',
-                  )
-                }
+                void sendSelection(selection)
               },
               'onNodeExpand': ({ node_id }: { node_id: string }) => void requestNodeAction('expand', node_id),
               'onNodeReference': ({ node_id }: { node_id: string }) => void requestNodeAction('reference', node_id),
