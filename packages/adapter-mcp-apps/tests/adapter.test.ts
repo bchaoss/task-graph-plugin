@@ -67,7 +67,11 @@ const fixture: TaskGraphDocument = {
     id: 'deployment',
     version: 1,
     title: 'Deploy an application',
-    nodes: [{ id: 'prepare', title: 'Prepare the application' }],
+    nodes: [{
+      id: 'prepare',
+      title: 'Prepare the application',
+      description: 'Prepare the application for deployment.',
+    }],
   },
   selection: {
     task_graph_id: 'deployment',
