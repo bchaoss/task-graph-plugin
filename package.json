@@ -11,7 +11,6 @@
     "lint:css:fix": "stylelint \"**/*.{css,vue}\" --fix",
     "test": "vitest run",
     "dev": "vite",
-    "build": "vite build",
     "compile": "vue-tsc --noEmit",
     "build:adapter-mcp-apps": "npm run build --workspace=@task-graph/adapter-mcp-apps",
     "typecheck:adapter-mcp-apps": "npm run typecheck --workspace=@task-graph/adapter-mcp-apps",
