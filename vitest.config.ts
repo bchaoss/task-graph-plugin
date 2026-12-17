@@ -28,6 +28,21 @@ export default defineConfig({
           exclude: ['packages/renderer-web/tests/e2e/**'],
         },
       },
+      {
+        test: {
+          name: 'mcp-server',
+          environment: 'node',
+          include: ['apps/mcp-server/tests/**/*.test.{js,ts}'],
+        },
+      },
+      {
+        plugins: [vue()],
+        test: {
+          name: 'adapter-mcp-apps',
+          environment: 'jsdom',
+          include: ['packages/adapter-mcp-apps/tests/**/*.test.{js,ts}'],
+        },
+      },
     ],
   },
 })
