@@ -12,7 +12,7 @@ test('renders the graph and confirms a node selection', async ({ page }) => {
   await node.click()
   await expect(node.locator('article')).toHaveClass(/is-selected/)
 
-  const confirmButton = page.locator('.tg-confirm-button').first()
+  const confirmButton = page.getByRole('button', { name: 'Confirm selection' })
   await expect(confirmButton).toBeEnabled()
   await confirmButton.click()
 
