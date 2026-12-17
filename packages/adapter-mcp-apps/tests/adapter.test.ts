@@ -45,6 +45,7 @@ vi.mock('../../renderer-web/src', () => ({
     setup(props, { emit }) {
       return () => h('section', { 'data-testid': 'renderer' }, [
         h('h1', props.document.task_graph.title),
+        h('output', { 'data-testid': 'selected-node-ids' }, props.document.selection.selected_node_ids.join(',')),
         h('button', {
           'data-testid': 'selection-change',
           'onClick': () => emit('selectionChange', {
@@ -52,6 +53,10 @@ vi.mock('../../renderer-web/src', () => ({
             selected_node_ids: ['prepare'],
           }),
         }, 'Change selection'),
+        h('button', {
+          'data-testid': 'selection-confirm',
+          'onClick': () => emit('selectionConfirm', props.document.selection),
+        }, 'Confirm selection'),
         h('button', {
           'data-testid': 'expand-node',
           'onClick': () => emit('nodeExpand', { node_id: 'prepare' }),
@@ -129,7 +134,7 @@ describe('mCP Apps Adapter', () => {
     expect(document.body.textContent).toContain('The requested graph is invalid.')
   })
 
-  it('sends selection changes to the host model context', async () => {
+  it('keeps selection changes local until confirmed', async () => {
     const app = await mountAdapter()
     app.emit('toolresult', {
       isError: false,
@@ -139,12 +144,28 @@ describe('mCP Apps Adapter', () => {
     document.querySelector<HTMLButtonElement>('[data-testid="selection-change"]')?.click()
     await nextTick()
 
-    expect(app.updateModelContext).toHaveBeenCalledWith(expect.objectContaining({
-      structuredContent: {
-        document: expect.objectContaining({
-          selection: expect.objectContaining({ selected_node_ids: ['prepare'] }),
-        }),
-      },
+    expect(document.querySelector('[data-testid="selected-node-ids"]')?.textContent).toBe('prepare')
+    expect(app.updateModelContext).not.toHaveBeenCalled()
+    expect(app.sendMessage).not.toHaveBeenCalled()
+  })
+
+  it('sends the selected path to the host when selection is confirmed', async () => {
+    const app = await mountAdapter()
+    app.emit('toolresult', {
+      isError: false,
+      structuredContent: { document: fixture },
+    })
+    await nextTick()
+    document.querySelector<HTMLButtonElement>('[data-testid="selection-change"]')?.click()
+    await nextTick()
+    document.querySelector<HTMLButtonElement>('[data-testid="selection-confirm"]')?.click()
+    await nextTick()
+
+    expect(app.sendMessage).toHaveBeenCalledWith(expect.objectContaining({
+      role: 'user',
+      content: [expect.objectContaining({
+        text: expect.stringContaining('"selected_nodes":[{"id":"prepare","title":"Prepare the application"}]'),
+      })],
     }))
   })
 
