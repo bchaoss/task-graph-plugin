@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url'
 import Ajv2020 from 'ajv/dist/2020.js'
 import standaloneCode from 'ajv/dist/standalone/index.js'
 
+import { buildSync } from 'esbuild'
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const schemaPath = resolve(root, 'packages/protocol/schema/task-graph-document.schema.json')
 const outputPath = resolve(root, 'packages/renderer-web/src/generated/validate-task-graph-document.js')
@@ -24,3 +26,10 @@ writeFileSync(
   declarationPath,
   'import type { ValidateFunction } from \'ajv\'\ndeclare const validate: ValidateFunction\nexport default validate\n',
 )
+
+buildSync({
+  stdin: { contents: code, resolveDir: root },
+  bundle: true,
+  format: 'esm',
+  outfile: outputPath,
+})
