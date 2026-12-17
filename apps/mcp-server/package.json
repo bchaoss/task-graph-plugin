@@ -1,0 +1,20 @@
+{
+  "name": "@task-graph/mcp-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "stdio": "tsx src/stdio.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/ext-apps": "^1.1.2",
+    "@modelcontextprotocol/server": "^2.0.0",
+    "ajv": "^8.20.0",
+    "zod": "^4.2.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3"
+  }
+}
