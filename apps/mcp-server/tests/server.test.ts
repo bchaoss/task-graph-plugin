@@ -7,13 +7,18 @@ import { createTaskGraphServer } from '../src/server'
 const toolHandlers = vi.hoisted(() => new Map<string, (args: any) => Promise<any>>())
 const resourceHandlers = vi.hoisted(() => new Map<string, (...args: any[]) => Promise<any>>())
 
-vi.mock('@modelcontextprotocol/server', () => ({
-  McpServer: class {
-    registerTool(name: string, _config: unknown, handler: (args: any) => Promise<any>) {
-      toolHandlers.set(name, handler)
-    }
-  },
-}))
+vi.mock('@modelcontextprotocol/server', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@modelcontextprotocol/server')>()
+
+  return {
+    ...actual,
+    McpServer: class {
+      registerTool(name: string, _config: unknown, handler: (args: any) => Promise<any>) {
+        toolHandlers.set(name, handler)
+      }
+    },
+  }
+})
 
 vi.mock('@modelcontextprotocol/ext-apps/server', () => ({
   RESOURCE_MIME_TYPE: 'text/html;profile=mcp-app',
