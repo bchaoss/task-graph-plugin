@@ -26,7 +26,7 @@ const Root = defineComponent({
     const status = ref('Waiting for a Task Graph document from the host.')
     const busy = ref(false)
 
-    app.ontoolresult = (result) => {
+    app.addEventListener('toolresult', (result) => {
       if (result.isError) {
         status.value = result.content?.map(item => item.type === 'text' ? item.text : '').join('\n') || 'The MCP tool call failed.'
         return
@@ -39,7 +39,7 @@ const Root = defineComponent({
       else if (!document.value) {
         status.value = 'The host did not provide a valid TaskGraphDocument in structuredContent.'
       }
-    }
+    })
 
     async function updateModelContext(next: TaskGraphDocument, summary: string) {
       try {
