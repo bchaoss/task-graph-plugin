@@ -93,7 +93,7 @@ describe('MCP Server', () => {
     const result = await toolHandlers.get('get_execution_eligibility')!({ document: validDocument })
 
     expect(result.content[0].text).toContain('no execution was started')
-    expect(result.structuredContent).toHaveProperty('globally_eligible')
+    expect(result.structuredContent).toHaveProperty('globally_executable')
   })
 
   it('loads the renderer HTML as an MCP App resource', async () => {
