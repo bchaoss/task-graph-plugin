@@ -16,11 +16,12 @@ const RESOURCE_URI = 'ui://task-graph/renderer.html'
 const rendererHtmlUrl = new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url)
 const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile<TaskGraphDocument>(schema)
 
-function protocolInputSchema(
+function protocolInputSchema<T>(
   properties: Record<string, unknown>,
   required: string[],
 ) {
-  return fromJsonSchema({
+  return fromJsonSchema<T>({
+    $schema: schema.$schema,
     type: 'object',
     additionalProperties: false,
     required,
@@ -84,7 +85,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Render Task Graph',
       description: 'Display a validated TaskGraphDocument as an interactive graph. This tool does not execute tasks.',
-      inputSchema: protocolInputSchema({ document: documentProperty }, ['document']),
+      inputSchema: protocolInputSchema<{ document: unknown }>({ document: documentProperty }, ['document']),
       _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ document: input }) => {
@@ -113,7 +114,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Validate Task Graph Document',
       description: 'Validate a TaskGraphDocument against the Protocol JSON Schema and Graph Core semantic rules.',
-      inputSchema: protocolInputSchema({ document: documentProperty }, ['document']),
+      inputSchema: protocolInputSchema<{ document: unknown }>({ document: documentProperty }, ['document']),
     },
     async ({ document: input }) => {
       const document = asDocument(input)
@@ -129,7 +130,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Update Task Graph',
       description: 'Apply a semantic Task Graph update. Graph Core increments the graph version and invalidates execution confirmations when semantics change.',
-      inputSchema: protocolInputSchema({
+      inputSchema: protocolInputSchema<{ document: unknown, task_graph: TaskGraph }>({
         document: documentProperty,
         task_graph: taskGraphProperty,
       }, ['document', 'task_graph']),
@@ -163,7 +164,11 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Update Task Selection',
       description: 'Update the explicit node selection and OR-branch choices, then derive prerequisite nodes using Graph Core.',
-      inputSchema: protocolInputSchema({
+      inputSchema: protocolInputSchema<{
+        document: unknown
+        selected_node_ids?: string[]
+        or_choices?: { task_node_id: string, expression_id: string, branch_id: string }[]
+      }>({
         document: documentProperty,
         selected_node_ids: {
           type: 'array',
@@ -210,7 +215,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Get Execution Eligibility',
       description: 'Calculate global and local execution eligibility. This tool does not execute tasks.',
-      inputSchema: protocolInputSchema({ document: documentProperty }, ['document']),
+      inputSchema: protocolInputSchema<{ document: unknown }>({ document: documentProperty }, ['document']),
     },
     async ({ document: input }) => {
       const document = requireValidDocument(input)
@@ -226,7 +231,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Confirm Task Execution',
       description: 'Record explicit global or local execution confirmation against the current graph and selection versions. This records authorization only; it does not execute tasks.',
-      inputSchema: protocolInputSchema({
+      inputSchema: protocolInputSchema<{ document: unknown, scope: 'global' | 'local' }>({
         document: documentProperty,
         scope: { type: 'string', enum: ['global', 'local'] },
       }, ['document', 'scope']),
