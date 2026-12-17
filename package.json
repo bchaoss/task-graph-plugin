@@ -21,10 +21,7 @@
     "typecheck:adapter-mcp-apps": "npm run typecheck --workspace=@task-graph/adapter-mcp-apps",
     "mcp:stdio": "npm run stdio --workspace=@task-graph/mcp-server",
     "build:adapter-mcp-apps": "npm run build --workspace=@task-graph/adapter-mcp-apps",
-    "pretest": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps",
-    "pretypecheck": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps",
-    "pretest:renderer-web": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps",
-    "pretest:adapter-mcp-apps": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps"
+    "gen:validator": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.4",

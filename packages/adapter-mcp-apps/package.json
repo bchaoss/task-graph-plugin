@@ -5,9 +5,7 @@
   "scripts": {
     "typecheck": "vue-tsc --noEmit",
     "build": "vite build",
-    "generate:validator": "node scripts/generate-validator.mjs",
-    "prebuild": "npm run generate:validator",
-    "pretypecheck": "npm run generate:validator"
+    "generate:validator": "node scripts/generate-validator.mjs"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.4",
