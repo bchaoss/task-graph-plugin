@@ -1,0 +1,218 @@
+import type { TaskGraph, TaskGraphDocument } from '../../../packages/protocol/src'
+import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server'
+import { McpServer } from '@modelcontextprotocol/server'
+import Ajv2020 from 'ajv/dist/2020.js'
+import { readFile } from 'node:fs/promises'
+import { z } from 'zod'
+import schema from '../../../packages/protocol/schema/task-graph-document.schema.json'
+import {
+  applyTaskGraphUpdate,
+  confirmExecution,
+  getExecutionEligibility,
+  updateSelection,
+  validateTaskGraphDocument,
+} from '../../../packages/graph-core/src'
+
+const RESOURCE_URI = 'ui://task-graph/renderer.html'
+const rendererHtmlUrl = new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url)
+const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile(schema)
+
+type ToolPayload = Record<string, unknown>
+
+function asDocument(value: unknown): TaskGraphDocument | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value))
+    return null
+  if (!validateShape(value))
+    return null
+  return value as TaskGraphDocument
+}
+
+function validationIssues(document: TaskGraphDocument): string[] {
+  return validateTaskGraphDocument(document).issues.map(issue => `${issue.path}: ${issue.message}`)
+}
+
+function failure(message: string, details: string[] = []) {
+  return {
+    isError: true,
+    content: [{ type: 'text' as const, text: [message, ...details].join('\n') }],
+  }
+}
+
+function success(payload: ToolPayload, message: string) {
+  return {
+    content: [{ type: 'text' as const, text: message }],
+    structuredContent: payload,
+  }
+}
+
+function requireValidDocument(value: unknown): TaskGraphDocument | string {
+  const document = asDocument(value)
+  if (!document)
+    return 'The input is not a valid TaskGraphDocument according to the Protocol JSON Schema.'
+  const issues = validationIssues(document)
+  return issues.length ? issues.join('\n') : document
+}
+
+export function createTaskGraphServer(): McpServer {
+  const server = new McpServer({
+    name: 'task-graph',
+    version: '1.0.0',
+    description: 'Validate and update Protocol Task Graph documents, calculate selections, and confirm execution eligibility.',
+  })
+
+  registerAppTool(
+    server,
+    'render_task_graph',
+    {
+      title: 'Render Task Graph',
+      description: 'Display a validated TaskGraphDocument as an interactive graph. This tool does not execute tasks.',
+      inputSchema: z.object({ document: z.unknown() }),
+      _meta: { ui: { resourceUri: RESOURCE_URI } },
+    },
+    async ({ document: input }) => {
+      const document = requireValidDocument(input)
+      if (typeof document === 'string')
+        return failure('Cannot render an invalid TaskGraphDocument.', [document])
+      return success({ document }, `Rendered Task Graph: ${document.task_graph.title}`)
+    },
+  )
+
+  registerAppResource(
+    server,
+    'Task Graph Renderer',
+    RESOURCE_URI,
+    { mimeType: RESOURCE_MIME_TYPE },
+    async () => {
+      const html = await readFile(rendererHtmlUrl, 'utf8')
+      return {
+        contents: [{ uri: RESOURCE_URI, mimeType: RESOURCE_MIME_TYPE, text: html }],
+      }
+    },
+  )
+
+  server.registerTool(
+    'validate_task_graph_document',
+    {
+      title: 'Validate Task Graph Document',
+      description: 'Validate a TaskGraphDocument against the Protocol JSON Schema and Graph Core semantic rules.',
+      inputSchema: z.object({ document: z.unknown() }),
+    },
+    async ({ document: input }) => {
+      const document = asDocument(input)
+      if (!document)
+        return success({ valid: false, issues: ['The input does not match the Protocol JSON Schema.'] }, 'Task Graph document is invalid.')
+      const result = validateTaskGraphDocument(document)
+      return success(result, result.valid ? 'Task Graph document is valid.' : 'Task Graph document is invalid.')
+    },
+  )
+
+  server.registerTool(
+    'update_task_graph',
+    {
+      title: 'Update Task Graph',
+      description: 'Apply a semantic Task Graph update. Graph Core increments the graph version and invalidates execution confirmations when semantics change.',
+      inputSchema: z.object({
+        document: z.unknown(),
+        task_graph: z.unknown(),
+      }),
+    },
+    async ({ document: input, task_graph: graphInput }) => {
+      const document = requireValidDocument(input)
+      if (typeof document === 'string')
+        return failure('Cannot update an invalid TaskGraphDocument.', [document])
+      if (!graphInput || typeof graphInput !== 'object' || Array.isArray(graphInput))
+        return failure('task_graph must be a TaskGraph object.')
+      try {
+        const result = applyTaskGraphUpdate(document.task_graph, graphInput as TaskGraph, document.selection)
+        const updated: TaskGraphDocument = {
+          ...document,
+          task_graph: result.task_graph,
+          selection: result.selection,
+        }
+        const issues = validationIssues(updated)
+        if (issues.length)
+          return failure('The proposed Task Graph update is invalid.', issues)
+        return success({ document: updated, semantic_change: result.semantic_change }, 'Task Graph updated.')
+      }
+      catch (error) {
+        return failure('Task Graph update failed.', [error instanceof Error ? error.message : String(error)])
+      }
+    },
+  )
+
+  server.registerTool(
+    'update_task_selection',
+    {
+      title: 'Update Task Selection',
+      description: 'Update the explicit node selection and OR-branch choices, then derive prerequisite nodes using Graph Core.',
+      inputSchema: z.object({
+        document: z.unknown(),
+        selected_node_ids: z.array(z.string()).optional(),
+        or_choices: z.array(z.object({
+          task_node_id: z.string(),
+          expression_id: z.string(),
+          branch_id: z.string(),
+        })).optional(),
+      }),
+    },
+    async ({ document: input, selected_node_ids, or_choices }) => {
+      const document = requireValidDocument(input)
+      if (typeof document === 'string')
+        return failure('Cannot update selection on an invalid TaskGraphDocument.', [document])
+      try {
+        const selection = updateSelection(document.task_graph, document.selection, {
+          selected_node_ids,
+          or_choices,
+        })
+        const updated = { ...document, selection }
+        const issues = validationIssues(updated)
+        if (issues.length)
+          return failure('The proposed selection is invalid.', issues)
+        return success({ document: updated }, 'Task selection updated.')
+      }
+      catch (error) {
+        return failure('Task selection update failed.', [error instanceof Error ? error.message : String(error)])
+      }
+    },
+  )
+
+  server.registerTool(
+    'get_execution_eligibility',
+    {
+      title: 'Get Execution Eligibility',
+      description: 'Calculate global and local execution eligibility. This tool does not execute tasks.',
+      inputSchema: z.object({ document: z.unknown() }),
+    },
+    async ({ document: input }) => {
+      const document = requireValidDocument(input)
+      if (typeof document === 'string')
+        return failure('Cannot calculate eligibility for an invalid TaskGraphDocument.', [document])
+      const eligibility = getExecutionEligibility(document.task_graph, document.selection)
+      return success(eligibility, 'Execution eligibility calculated; no execution was started.')
+    },
+  )
+
+  server.registerTool(
+    'confirm_task_execution',
+    {
+      title: 'Confirm Task Execution',
+      description: 'Record explicit global or local execution confirmation against the current graph and selection versions. This records authorization only; it does not execute tasks.',
+      inputSchema: z.object({
+        document: z.unknown(),
+        scope: z.enum(['global', 'local']),
+      }),
+    },
+    async ({ document: input, scope }) => {
+      const document = requireValidDocument(input)
+      if (typeof document === 'string')
+        return failure('Cannot confirm execution for an invalid TaskGraphDocument.', [document])
+      const result = confirmExecution(document.task_graph, document.selection, scope)
+      if (!result.confirmed)
+        return failure('The current selection is not eligible for confirmation.', result.issues.map(issue => issue.message))
+      const updated = { ...document, selection: result.selection }
+      return success({ document: updated, confirmed: true, scope }, `${scope} execution confirmation recorded. No tasks were executed.`)
+    },
+  )
+
+  return server
+}
