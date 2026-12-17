@@ -215,6 +215,7 @@
   width: 100%;
   border-radius: 10px;
   outline: none;
+  pointer-events: auto;
 }
 
 .tg-node {
