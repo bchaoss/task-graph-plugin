@@ -1,9 +1,8 @@
 import type { TaskGraph, TaskGraphDocument } from '../../../packages/protocol/src'
 import { readFile } from 'node:fs/promises'
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server'
-import { McpServer } from '@modelcontextprotocol/server'
+import { fromJsonSchema, McpServer } from '@modelcontextprotocol/server'
 import Ajv2020 from 'ajv/dist/2020.js'
-import { z } from 'zod'
 import {
   applyTaskGraphUpdate,
   confirmExecution,
@@ -16,6 +15,27 @@ import schema from '../../../packages/protocol/schema/task-graph-document.schema
 const RESOURCE_URI = 'ui://task-graph/renderer.html'
 const rendererHtmlUrl = new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url)
 const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile<TaskGraphDocument>(schema)
+
+function protocolInputSchema(
+  properties: Record<string, unknown>,
+  required: string[],
+) {
+  return fromJsonSchema({
+    type: 'object',
+    additionalProperties: false,
+    required,
+    properties,
+    $defs: schema.$defs,
+  })
+}
+
+const documentProperty = {
+  type: 'object',
+  additionalProperties: false,
+  required: schema.required,
+  properties: schema.properties,
+}
+const taskGraphProperty = { $ref: '#/$defs/taskGraph' }
 
 function asDocument(value: unknown): TaskGraphDocument | null {
   if (!value || typeof value !== 'object' || Array.isArray(value))
@@ -64,7 +84,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Render Task Graph',
       description: 'Display a validated TaskGraphDocument as an interactive graph. This tool does not execute tasks.',
-      inputSchema: z.object({ document: z.unknown() }),
+      inputSchema: protocolInputSchema({ document: documentProperty }, ['document']),
       _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
     async ({ document: input }) => {
@@ -93,7 +113,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Validate Task Graph Document',
       description: 'Validate a TaskGraphDocument against the Protocol JSON Schema and Graph Core semantic rules.',
-      inputSchema: z.object({ document: z.unknown() }),
+      inputSchema: protocolInputSchema({ document: documentProperty }, ['document']),
     },
     async ({ document: input }) => {
       const document = asDocument(input)
@@ -109,10 +129,10 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Update Task Graph',
       description: 'Apply a semantic Task Graph update. Graph Core increments the graph version and invalidates execution confirmations when semantics change.',
-      inputSchema: z.object({
-        document: z.unknown(),
-        task_graph: z.unknown(),
-      }),
+      inputSchema: protocolInputSchema({
+        document: documentProperty,
+        task_graph: taskGraphProperty,
+      }, ['document', 'task_graph']),
     },
     async ({ document: input, task_graph: graphInput }) => {
       const document = requireValidDocument(input)
@@ -143,15 +163,26 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Update Task Selection',
       description: 'Update the explicit node selection and OR-branch choices, then derive prerequisite nodes using Graph Core.',
-      inputSchema: z.object({
-        document: z.unknown(),
-        selected_node_ids: z.array(z.string()).optional(),
-        or_choices: z.array(z.object({
-          task_node_id: z.string(),
-          expression_id: z.string(),
-          branch_id: z.string(),
-        })).optional(),
-      }),
+      inputSchema: protocolInputSchema({
+        document: documentProperty,
+        selected_node_ids: {
+          type: 'array',
+          items: { type: 'string', minLength: 1 },
+        },
+        or_choices: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['task_node_id', 'expression_id', 'branch_id'],
+            properties: {
+              task_node_id: { type: 'string', minLength: 1 },
+              expression_id: { type: 'string', minLength: 1 },
+              branch_id: { type: 'string', minLength: 1 },
+            },
+          },
+        },
+      }, ['document']),
     },
     async ({ document: input, selected_node_ids, or_choices }) => {
       const document = requireValidDocument(input)
@@ -179,7 +210,7 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Get Execution Eligibility',
       description: 'Calculate global and local execution eligibility. This tool does not execute tasks.',
-      inputSchema: z.object({ document: z.unknown() }),
+      inputSchema: protocolInputSchema({ document: documentProperty }, ['document']),
     },
     async ({ document: input }) => {
       const document = requireValidDocument(input)
@@ -195,10 +226,10 @@ export function createTaskGraphServer(): McpServer {
     {
       title: 'Confirm Task Execution',
       description: 'Record explicit global or local execution confirmation against the current graph and selection versions. This records authorization only; it does not execute tasks.',
-      inputSchema: z.object({
-        document: z.unknown(),
-        scope: z.enum(['global', 'local']),
-      }),
+      inputSchema: protocolInputSchema({
+        document: documentProperty,
+        scope: { type: 'string', enum: ['global', 'local'] },
+      }, ['document', 'scope']),
     },
     async ({ document: input, scope }) => {
       const document = requireValidDocument(input)
