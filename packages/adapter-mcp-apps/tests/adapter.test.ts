@@ -15,6 +15,7 @@ vi.mock('@modelcontextprotocol/ext-apps', () => ({
     addEventListener = vi.fn((event: string, handler: (payload: any) => void) => {
       this.listeners.set(event, handler)
     })
+
     connect = vi.fn().mockResolvedValue(undefined)
     updateModelContext = vi.fn().mockResolvedValue(undefined)
     sendMessage = vi.fn().mockResolvedValue(undefined)
@@ -46,14 +47,14 @@ vi.mock('../../renderer-web/src', () => ({
         h('h1', props.document.task_graph.title),
         h('button', {
           'data-testid': 'selection-change',
-          onClick: () => emit('selectionChange', {
+          'onClick': () => emit('selectionChange', {
             ...props.document.selection,
             selected_node_ids: ['prepare'],
           }),
         }, 'Change selection'),
         h('button', {
           'data-testid': 'expand-node',
-          onClick: () => emit('nodeExpand', { node_id: 'prepare' }),
+          'onClick': () => emit('nodeExpand', { node_id: 'prepare' }),
         }, 'Expand node'),
       ])
     },
@@ -77,7 +78,7 @@ const fixture: TaskGraphDocument = {
   },
 }
 
-describe('MCP Apps Adapter', () => {
+describe('mCP Apps Adapter', () => {
   beforeEach(() => {
     document.body.innerHTML = '<div id="app"></div>'
     appInstances.length = 0

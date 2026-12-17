@@ -1,8 +1,8 @@
 import type { TaskGraphDocument } from '../../../packages/protocol/src'
 import { readFile } from 'node:fs/promises'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { createTaskGraphServer } from '../src/server'
 import fixture from '../../../packages/protocol/examples/conditional-path.json'
+import { createTaskGraphServer } from '../src/server'
 
 const toolHandlers = vi.hoisted(() => new Map<string, (args: any) => Promise<any>>())
 const resourceHandlers = vi.hoisted(() => new Map<string, (...args: any[]) => Promise<any>>())
@@ -31,7 +31,7 @@ vi.mock('node:fs/promises', () => ({
 
 const validDocument = fixture as TaskGraphDocument
 
-describe('MCP Server', () => {
+describe('mCP Server', () => {
   beforeEach(() => {
     toolHandlers.clear()
     resourceHandlers.clear()
