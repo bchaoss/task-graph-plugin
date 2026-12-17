@@ -15,16 +15,14 @@ import schema from '../../../packages/protocol/schema/task-graph-document.schema
 
 const RESOURCE_URI = 'ui://task-graph/renderer.html'
 const rendererHtmlUrl = new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url)
-const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile(schema)
-
-type ToolPayload = Record<string, unknown>
+const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile<TaskGraphDocument>(schema)
 
 function asDocument(value: unknown): TaskGraphDocument | null {
   if (!value || typeof value !== 'object' || Array.isArray(value))
     return null
   if (!validateShape(value))
     return null
-  return value as TaskGraphDocument
+  return value
 }
 
 function validationIssues(document: TaskGraphDocument): string[] {
@@ -38,10 +36,10 @@ function failure(message: string, details: string[] = []) {
   }
 }
 
-function success(payload: ToolPayload, message: string) {
+function success<T extends object>(payload: T, message: string) {
   return {
     content: [{ type: 'text' as const, text: message }],
-    structuredContent: payload,
+    structuredContent: { ...payload },
   }
 }
 
