@@ -22,5 +22,5 @@ mkdirSync(dirname(outputPath), { recursive: true })
 writeFileSync(outputPath, `${code}\n`)
 writeFileSync(
   declarationPath,
-  "import type { ValidateFunction } from 'ajv'\ndeclare const validate: ValidateFunction\nexport default validate\n",
+  'import type { ValidateFunction } from \'ajv\'\ndeclare const validate: ValidateFunction\nexport default validate\n',
 )

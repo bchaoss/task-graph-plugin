@@ -23,8 +23,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
 import { Controls, useVueFlow, VueFlow } from '@xyflow/vue'
 import { computed, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
-import validateShape from '../generated/validate-task-graph-document.js'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
+import validateShape from '../generated/validate-task-graph-document.js'
 import {
   buildGraphElements,
   getBranchChoicesForNode,
