@@ -1,9 +1,9 @@
-import type { TaskGraphDocument } from '../../../protocol/src'
+import type { TaskGraphDocument } from '../../protocol/src'
 import { App } from '@modelcontextprotocol/ext-apps'
 import { VueFlowProvider } from '@xyflow/vue'
 import { createApp, defineComponent, h, ref } from 'vue'
-import { TaskGraphRenderer } from '../../../renderer-web/src'
-import '../../../renderer-web/src/main.css'
+import { TaskGraphRenderer } from '../../renderer-web/src'
+import '../../renderer-web/src/main.css'
 
 const app = new App({
   name: 'Task Graph',
