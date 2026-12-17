@@ -21,10 +21,9 @@ import {
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
 import { Controls, useVueFlow, VueFlow } from '@xyflow/vue'
-import Ajv2020 from 'ajv/dist/2020'
 import { computed, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
-import schema from '../../../protocol/schema/task-graph-document.schema.json'
+import validateShape from '../generated/validate-task-graph-document.js'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
 import {
   buildGraphElements,
@@ -50,8 +49,6 @@ const { fitView } = useVueFlow()
 const compareOpen = ref(false)
 const compareNodeId = ref<string | null>(null)
 const compareSelection = ref<string[]>([])
-const ajv = new Ajv2020({ allErrors: true, strict: false })
-const validateShape = ajv.compile(schema)
 
 const graph = computed(() => props.document.task_graph)
 const selection = computed(() => props.document.selection)
