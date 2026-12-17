@@ -17,7 +17,9 @@
     "typecheck:mcp-server": "npm run typecheck --workspace=@task-graph/mcp-server",
     "test:protocol": "vitest run packages/protocol/tests",
     "test:graph-core": "vitest run packages/graph-core/test",
-    "mcp:stdio": "npm run stdio --workspace=@task-graph/mcp-server"
+    "mcp:stdio": "npm run stdio --workspace=@task-graph/mcp-server",
+    "test:mcp-server": "vitest run apps/mcp-server/tests",
+    "test:adapter-mcp-apps": "vitest run packages/adapter-mcp-apps/tests"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.4",
