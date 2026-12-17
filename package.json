@@ -13,6 +13,9 @@
     "dev": "vite",
     "build": "vite build",
     "compile": "vue-tsc --noEmit",
+    "build:adapter-mcp-apps": "npm run build --prefix packages/adapter-mcp-apps",
+    "typecheck:adapter-mcp-apps": "npm run typecheck --prefix packages/adapter-mcp-apps",
+    "typecheck:mcp-server": "npm run typecheck --prefix apps/mcp-server",
     "test:protocol": "vitest run packages/protocol/tests",
     "test:graph-core": "vitest run packages/graph-core/test"
   },
