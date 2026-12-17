@@ -87,20 +87,23 @@ const Root = defineComponent({
               document: document.value!,
               'onUpdate:document': (next: TaskGraphDocument) => {
                 document.value = next
-                void updateModelContext(next, 'The Task Graph selection has changed. Use this updated document as the current graph state.')
               },
               onSelectionChange: (selection: TaskGraphDocument['selection']) => {
                 if (document.value) {
+                  const next = { ...document.value, selection }
+                  document.value = next
                   void updateModelContext(
-                    { ...document.value, selection },
+                    next,
                     'The Task Graph selection has changed. Use this updated document as the current graph state.',
                   )
                 }
               },
               onSelectionConfirm: (selection: TaskGraphDocument['selection']) => {
                 if (document.value) {
+                  const next = { ...document.value, selection }
+                  document.value = next
                   void updateModelContext(
-                    { ...document.value, selection },
+                    next,
                     'The user confirmed the current Task Graph selection. This is not authorization to execute tasks.',
                   )
                 }
