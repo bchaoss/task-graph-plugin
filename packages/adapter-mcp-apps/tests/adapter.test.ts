@@ -1,10 +1,8 @@
 import type { TaskGraphDocument } from '../../protocol/src'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { defineComponent, h, nextTick } from 'vue'
-import { mount } from '@vue/test-utils'
 
 const appInstances = vi.hoisted(() => [] as Array<{
-  addEventListener: ReturnType<typeof vi.fn>
   connect: ReturnType<typeof vi.fn>
   updateModelContext: ReturnType<typeof vi.fn>
   sendMessage: ReturnType<typeof vi.fn>
@@ -22,7 +20,6 @@ vi.mock('@modelcontextprotocol/ext-apps', () => ({
     sendMessage = vi.fn().mockResolvedValue(undefined)
     constructor() {
       appInstances.push({
-        addEventListener: this.addEventListener,
         connect: this.connect,
         updateModelContext: this.updateModelContext,
         sendMessage: this.sendMessage,
@@ -63,8 +60,6 @@ vi.mock('../../renderer-web/src', () => ({
   }),
 }))
 
-import '../src/main'
-
 const fixture: TaskGraphDocument = {
   protocol_version: '1.0.0',
   task_graph: {
@@ -83,8 +78,6 @@ const fixture: TaskGraphDocument = {
 }
 
 describe('MCP Apps Adapter', () => {
-  let wrapper: ReturnType<typeof mount>
-
   beforeEach(() => {
     document.body.innerHTML = '<div id="app"></div>'
     appInstances.length = 0
@@ -92,31 +85,25 @@ describe('MCP Apps Adapter', () => {
   })
 
   afterEach(() => {
-    wrapper?.unmount()
     document.body.innerHTML = ''
   })
 
   async function mountAdapter() {
-    const module = await import('../src/main')
-    void module
+    await import('../src/main')
     await nextTick()
-    wrapper = mount(defineComponent({
-      setup() {
-        return () => h('div')
-      },
-    }))
+    return appInstances.at(-1)!
   }
 
   it('connects to the MCP Apps host and shows its waiting state', async () => {
-    await mountAdapter()
+    const app = await mountAdapter()
 
-    expect(appInstances.at(-1)?.connect).toHaveBeenCalledOnce()
+    expect(app.connect).toHaveBeenCalledOnce()
     expect(document.body.textContent).toContain('Waiting for a Task Graph document from the host.')
   })
 
   it('renders a TaskGraphDocument received in structuredContent', async () => {
-    await mountAdapter()
-    appInstances.at(-1)?.emit('toolresult', {
+    const app = await mountAdapter()
+    app.emit('toolresult', {
       isError: false,
       structuredContent: { document: fixture },
     })
@@ -127,8 +114,8 @@ describe('MCP Apps Adapter', () => {
   })
 
   it('shows tool errors returned by the host', async () => {
-    await mountAdapter()
-    appInstances.at(-1)?.emit('toolresult', {
+    const app = await mountAdapter()
+    app.emit('toolresult', {
       isError: true,
       content: [{ type: 'text', text: 'The requested graph is invalid.' }],
     })
@@ -138,8 +125,8 @@ describe('MCP Apps Adapter', () => {
   })
 
   it('sends selection changes to the host model context', async () => {
-    await mountAdapter()
-    appInstances.at(-1)?.emit('toolresult', {
+    const app = await mountAdapter()
+    app.emit('toolresult', {
       isError: false,
       structuredContent: { document: fixture },
     })
@@ -147,7 +134,7 @@ describe('MCP Apps Adapter', () => {
     document.querySelector<HTMLButtonElement>('[data-testid="selection-change"]')?.click()
     await nextTick()
 
-    expect(appInstances.at(-1)?.updateModelContext).toHaveBeenCalledWith(expect.objectContaining({
+    expect(app.updateModelContext).toHaveBeenCalledWith(expect.objectContaining({
       structuredContent: {
         document: expect.objectContaining({
           selection: expect.objectContaining({ selected_node_ids: ['prepare'] }),
@@ -157,8 +144,8 @@ describe('MCP Apps Adapter', () => {
   })
 
   it('forwards node expansion requests to the host as a user message', async () => {
-    await mountAdapter()
-    appInstances.at(-1)?.emit('toolresult', {
+    const app = await mountAdapter()
+    app.emit('toolresult', {
       isError: false,
       structuredContent: { document: fixture },
     })
@@ -166,7 +153,7 @@ describe('MCP Apps Adapter', () => {
     document.querySelector<HTMLButtonElement>('[data-testid="expand-node"]')?.click()
     await nextTick()
 
-    expect(appInstances.at(-1)?.sendMessage).toHaveBeenCalledWith(expect.objectContaining({
+    expect(app.sendMessage).toHaveBeenCalledWith(expect.objectContaining({
       role: 'user',
       content: [expect.objectContaining({ text: expect.stringContaining('Prepare the application') })],
     }))
