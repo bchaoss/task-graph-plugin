@@ -19,7 +19,7 @@ const validate = ajv.compile(schema)
 const code = standaloneCode(ajv, validate)
 
 mkdirSync(dirname(outputPath), { recursive: true })
-writeFileSync(outputPath, `${code}\nexport default validate;\n`)
+writeFileSync(outputPath, `${code}\n`)
 writeFileSync(
   declarationPath,
   "import type { ValidateFunction } from 'ajv'\ndeclare const validate: ValidateFunction\nexport default validate\n",
