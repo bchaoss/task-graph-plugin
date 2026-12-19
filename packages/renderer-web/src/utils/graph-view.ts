@@ -158,21 +158,37 @@ export function buildGraphElements(
     }
   })
 
-  const edges = derivedEdges.map((edge, index): Edge => ({
-    id: `dependency-${index}-${edge.source}-${edge.target}`,
-    source: edge.source,
-    target: edge.target,
-    type: 'smoothstep',
-    label: edge.branch_ids.length ? 'One of these' : undefined,
-    labelStyle: { fill: '#64748b', fontSize: '10px', fontWeight: 600 },
-    labelBgStyle: { fill: '#ffffff', fillOpacity: 0.94 },
-    markerEnd: MarkerType.ArrowClosed,
-    style: {
-      stroke: edge.branch_ids.length ? '#94a3b8' : '#a8b3c2',
-      strokeWidth: edge.branch_ids.length ? 1.5 : 1.8,
-    },
-    data: { expressionIds: edge.expression_ids },
-  }))
+  const edges = derivedEdges.map((edge, index): Edge => {
+    const endpointsSelected = selected.has(edge.source) && selected.has(edge.target)
+    const stroke = endpointsSelected
+      ? '#477db4'
+      : edge.branch_ids.length ? '#aab5c3' : '#b8c2ce'
+
+    return {
+      id: `dependency-${index}-${edge.source}-${edge.target}`,
+      source: edge.source,
+      target: edge.target,
+      type: 'smoothstep',
+      interactionWidth: 20,
+      label: edge.branch_ids.length ? 'One of these' : undefined,
+      labelStyle: { fill: '#718096', fontSize: '9px', fontWeight: 500 },
+      labelBgStyle: { fill: '#f8fafc', fillOpacity: 0.96 },
+      labelBgPadding: [5, 3],
+      labelBgBorderRadius: 5,
+      markerEnd: {
+        type: MarkerType.ArrowClosed,
+        width: 10,
+        height: 10,
+        color: stroke,
+      },
+      style: {
+        stroke,
+        strokeWidth: endpointsSelected ? 2 : 1.5,
+        strokeLinecap: 'round',
+      },
+      data: { expressionIds: edge.expression_ids },
+    }
+  })
 
   return { nodes, edges }
 }
