@@ -1,6 +1,6 @@
+import type { TaskGraphDocument } from '../../../packages/protocol/src'
 import { Client } from '@modelcontextprotocol/client'
 import { StdioClientTransport } from '@modelcontextprotocol/client/stdio'
-import type { TaskGraphDocument } from '../../../packages/protocol/src'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import fixture from '../../../packages/protocol/examples/conditional-path.json'
 
@@ -29,7 +29,7 @@ function getTextContent(result: { content: { type: string, text?: string }[] }):
     .join('\n')
 }
 
-describe('MCP Server client integration', () => {
+describe('mCP Server client integration', () => {
   beforeAll(async () => {
     client = new Client({ name: 'task-graph-integration-tests', version: '1.0.0' })
     const transport = new StdioClientTransport({

@@ -12,6 +12,7 @@
     "test:e2e": "playwright test packages/renderer-web/tests/e2e",
     "test:mcp-server": "vitest run apps/mcp-server/tests/server.test.ts",
     "test:adapter-mcp-apps": "vitest run packages/adapter-mcp-apps/tests",
+    "test:mcp-integration": "npm run build:adapter-mcp-apps && vitest run apps/mcp-server/tests/mcp-client.integration.test.ts",
     "lint": "eslint . && stylelint \"**/*.{css,vue}\"",
     "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
     "lint:css": "stylelint \"**/*.{css,vue}\"",
@@ -22,8 +23,7 @@
     "typecheck:adapter-mcp-apps": "npm run typecheck --workspace=@task-graph/adapter-mcp-apps",
     "mcp:stdio": "npm run stdio --workspace=@task-graph/mcp-server",
     "build:adapter-mcp-apps": "npm run build --workspace=@task-graph/adapter-mcp-apps",
-    "gen:validator": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps",
-    "test:mcp-integration": "npm run build:adapter-mcp-apps && vitest run apps/mcp-server/tests/mcp-client.integration.test.ts"
+    "gen:validator": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.4",
@@ -35,6 +35,7 @@
   },
   "devDependencies": {
     "@antfu/eslint-config": "^7.7.3",
+    "@modelcontextprotocol/client": "^2.5.0",
     "@playwright/test": "^1.66.0",
     "@types/dagre": "^0.7.54",
     "@types/node": "^26.6.12",
@@ -48,8 +49,7 @@
     "typescript": "^5.9.3",
     "vite": "^8.1.5",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.2.5",
-    "@modelcontextprotocol/client": "^2.5.0"
+    "vue-tsc": "^3.2.5"
   },
   "allowScripts": {
     "vue-demi@0.14.10": true
