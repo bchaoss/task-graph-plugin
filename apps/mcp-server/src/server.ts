@@ -17,7 +17,7 @@ const rendererHtmlUrl = new URL('../../../packages/adapter-mcp-apps/dist/index.h
 const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile<TaskGraphDocument>(schema)
 
 function protocolInputSchema<T>(
-  properties: Record<string, unknown>,
+  properties: NonNullable<Parameters<typeof fromJsonSchema>[0]['properties']>,
   required: string[],
 ) {
   return fromJsonSchema<T>({
