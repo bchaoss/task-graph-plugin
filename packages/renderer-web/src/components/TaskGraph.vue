@@ -142,6 +142,23 @@ function toggleNode(nodeId: string) {
   applySelection(nextSelected, nextChoices)
 }
 
+function selectEdgeEndpoints(edge: { source: string, target: string }) {
+  if (props.readonly || !documentValid.value)
+    return
+
+  const nextSelected = [...new Set([
+    ...selection.value.selected_node_ids,
+    edge.source,
+    edge.target,
+  ])]
+  const choices = nextSelected.flatMap(id => getBranchChoicesForNode(graph.value, id))
+  const uniqueChoices = choices.filter((choice, index) => choices.findIndex(item =>
+    item.task_node_id === choice.task_node_id && item.expression_id === choice.expression_id,
+  ) === index)
+
+  applySelection(nextSelected, uniqueChoices)
+}
+
 function confirmSelection() {
   emit('selectionConfirm', selection.value)
 }
@@ -244,6 +261,7 @@ function nodeCountLabel() {
           :fit-view-options="{ padding: '8%' }"
           :min-zoom="0.25"
           :max-zoom="1.8"
+          @edge-click="({ edge }) => selectEdgeEndpoints(edge)"
         >
           <Controls position="bottom-right" />
 
