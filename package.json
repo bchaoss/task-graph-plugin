@@ -22,7 +22,8 @@
     "typecheck:adapter-mcp-apps": "npm run typecheck --workspace=@task-graph/adapter-mcp-apps",
     "mcp:stdio": "npm run stdio --workspace=@task-graph/mcp-server",
     "build:adapter-mcp-apps": "npm run build --workspace=@task-graph/adapter-mcp-apps",
-    "gen:validator": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps"
+    "gen:validator": "npm run generate:validator --workspace=@task-graph/adapter-mcp-apps",
+    "test:mcp-integration": "npm run build:adapter-mcp-apps && vitest run apps/mcp-server/tests/mcp-client.integration.test.ts"
   },
   "dependencies": {
     "@dagrejs/dagre": "^3.1.4",
@@ -47,7 +48,8 @@
     "typescript": "^5.9.3",
     "vite": "^8.1.5",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.2.5"
+    "vue-tsc": "^3.2.5",
+    "@modelcontextprotocol/client": "^2.5.0"
   },
   "allowScripts": {
     "vue-demi@0.14.10": true
