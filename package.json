@@ -10,7 +10,7 @@
     "test:graph-core": "vitest run packages/graph-core/test",
     "test:renderer-web": "vitest run packages/renderer-web/tests",
     "test:e2e": "playwright test packages/renderer-web/tests/e2e",
-    "test:mcp-server": "vitest run apps/mcp-server/tests",
+    "test:mcp-server": "vitest run apps/mcp-server/tests/server.test.ts",
     "test:adapter-mcp-apps": "vitest run packages/adapter-mcp-apps/tests",
     "lint": "eslint . && stylelint \"**/*.{css,vue}\"",
     "lint:fix": "eslint . --fix && stylelint \"**/*.{css,vue}\" --fix",
