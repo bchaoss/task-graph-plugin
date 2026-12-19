@@ -3,37 +3,22 @@ import { VueFlowProvider } from '@xyflow/vue'
 import { createApp, defineComponent, h, ref } from 'vue'
 import { PROTOCOL_VERSION } from '../../../protocol/src'
 import TaskGraphRenderer from '../../src/components/TaskGraph.vue'
+import graphFixture from './graph.fixture.json'
 import '../../src/main.css'
-
-function createDocument(): TaskGraphDocument {
-  return {
-    protocol_version: PROTOCOL_VERSION,
-    task_graph: {
-      id: 'renderer-playground',
-      version: 1,
-      title: 'Prepare a project for release',
-      description: 'A small graph used to exercise the Renderer in a real browser.',
-      nodes: [
-        {
-          id: 'prepare',
-          title: 'Prepare the application',
-          description: 'Install dependencies and create a production build.',
-        },
-      ],
-    },
-    selection: {
-      task_graph_id: 'renderer-playground',
-      version: 1,
-      selected_node_ids: [],
-      inferred_node_ids: [],
-      or_choices: [],
-    },
-  }
-}
 
 const Playground = defineComponent({
   setup() {
-    const document = ref(createDocument())
+    const document = ref<TaskGraphDocument>({
+      protocol_version: PROTOCOL_VERSION,
+      task_graph: graphFixture,
+      selection: {
+        task_graph_id: graphFixture.id,
+        version: graphFixture.version,
+        selected_node_ids: [],
+        inferred_node_ids: [],
+        or_choices: [],
+      },
+    })
     const confirmation = ref('No selection confirmed')
 
     return () => h('main', { class: 'playground' }, [

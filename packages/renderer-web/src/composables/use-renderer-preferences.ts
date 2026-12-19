@@ -3,9 +3,6 @@ import { ref, watch } from 'vue'
 const descriptionsStorageKey = 'task-graph-renderer:show-descriptions:v1'
 
 function readDescriptionPreference(): boolean {
-  if (typeof localStorage === 'undefined')
-    return false
-
   try {
     return localStorage.getItem(descriptionsStorageKey) === 'true'
   }

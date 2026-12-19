@@ -20,12 +20,11 @@ import {
 } from '@ui-sdk/vue/menu'
 import { Switch, SwitchThumb } from '@ui-sdk/vue/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/vue/tooltip'
-import { Controls, useVueFlow, VueFlow } from '@xyflow/vue'
-import Ajv2020 from 'ajv/dist/2020'
+import { Controls, Handle, Position, useVueFlow, VueFlow } from '@xyflow/vue'
 import { computed, ref, watch } from 'vue'
 import { updateSelection, validateTaskGraphDocument } from '../../../graph-core/src'
-import schema from '../../../protocol/schema/task-graph-document.schema.json'
 import { useRendererPreferences } from '../composables/use-renderer-preferences'
+import validateShape from '../generated/validate-task-graph-document.js'
 import {
   buildGraphElements,
   getBranchChoicesForNode,
@@ -50,8 +49,6 @@ const { fitView } = useVueFlow()
 const compareOpen = ref(false)
 const compareNodeId = ref<string | null>(null)
 const compareSelection = ref<string[]>([])
-const ajv = new Ajv2020({ allErrors: true, strict: false })
-const validateShape = ajv.compile(schema)
 
 const graph = computed(() => props.document.task_graph)
 const selection = computed(() => props.document.selection)
@@ -251,6 +248,12 @@ function nodeCountLabel() {
           <Controls position="bottom-right" />
 
           <template #node-default="{ data }: { data: GraphNodeData }">
+            <Handle
+              type="target"
+              :position="Position.Top"
+              :connectable="false"
+              :style="{ opacity: 0 }"
+            />
             <Menu @action="(action: string) => handleNodeAction(action, data.id)">
               <MenuContextTrigger
                 class="tg-node-context"
@@ -303,6 +306,12 @@ function nodeCountLabel() {
                 </MenuItem>
               </MenuContent>
             </Menu>
+            <Handle
+              type="source"
+              :position="Position.Bottom"
+              :connectable="false"
+              :style="{ opacity: 0 }"
+            />
           </template>
         </VueFlow>
       </div>

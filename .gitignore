@@ -26,3 +26,6 @@ test-results
 *.njsproj
 *.sln
 *.sw?
+
+# Build outputs
+packages/adapter-mcp-apps/dist/
