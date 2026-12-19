@@ -30,3 +30,27 @@ test('renders dependency edges between nodes', async ({ page }) => {
   await expect(edges.nth(0).locator('path').first()).toHaveAttribute('d', /\S+/)
   await expect(edges.nth(1).locator('path').first()).toHaveAttribute('d', /\S+/)
 })
+
+
+test('selects both endpoint nodes when a dependency edge is clicked', async ({ page }) => {
+  await page.goto('/packages/renderer-web/tests/e2e/playground.html')
+
+  const prepare = page.getByRole('button', {
+    name: 'Prepare the application, open step actions',
+  })
+  const build = page.getByRole('button', {
+    name: 'Build the application, open step actions',
+  })
+  const release = page.getByRole('button', {
+    name: 'Release the application, open step actions',
+  })
+
+  await page.locator('.vue-flow__edge').first().locator('.vue-flow__edge-interaction').click({ force: true })
+
+  await expect(prepare).toHaveAttribute('aria-pressed', 'true')
+  await expect(build).toHaveAttribute('aria-pressed', 'true')
+  await expect(release).toHaveAttribute('aria-pressed', 'false')
+
+  await page.getByRole('button', { name: 'Confirm selection' }).click()
+  await expect(page.getByTestId('confirmation-status')).toHaveText('2 selected')
+})
