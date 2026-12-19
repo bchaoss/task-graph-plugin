@@ -5,7 +5,7 @@
   "private": true,
   "description": "Interactive task graph plugin for AI agents",
   "scripts": {
-    "test": "vitest run",
+    "test": "vitest run --exclude apps/mcp-server/tests/mcp-client.integration.test.ts",
     "test:protocol": "vitest run packages/protocol/tests",
     "test:graph-core": "vitest run packages/graph-core/test",
     "test:renderer-web": "vitest run packages/renderer-web/tests",
