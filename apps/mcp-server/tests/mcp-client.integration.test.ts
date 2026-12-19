@@ -85,7 +85,8 @@ describe('MCP Server client integration', () => {
       arguments: { document: null },
     })
     expect(invalidResult.isError).toBe(true)
-    expect(getTextContent(invalidResult)).toContain('Cannot render an invalid TaskGraphDocument.')
+    expect(getTextContent(invalidResult)).toContain('Input validation error:')
+    expect(getTextContent(invalidResult)).toContain('data/document must be object')
   })
 
   it('calls validate_task_graph_document for valid and semantically invalid documents', async () => {
@@ -163,7 +164,8 @@ describe('MCP Server client integration', () => {
       },
     })
     expect(invalidResult.isError).toBe(true)
-    expect(getTextContent(invalidResult)).toContain('Task selection update failed.')
+    expect(getTextContent(invalidResult)).toContain('The proposed selection is invalid.')
+    expect(getTextContent(invalidResult)).toContain('Selected node "missing-node" does not exist')
   })
 
   it('calls get_execution_eligibility and confirms eligible execution without running tasks', async () => {
