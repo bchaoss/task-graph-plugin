@@ -1,0 +1,25 @@
+{
+  "id": "renderer-playground",
+  "version": 1,
+  "title": "Prepare a project for release",
+  "description": "A small graph used to exercise the Renderer in a real browser.",
+  "nodes": [
+    {
+      "id": "prepare",
+      "title": "Prepare the application",
+      "description": "Install dependencies and prepare the project."
+    },
+    {
+      "id": "build",
+      "title": "Build the application",
+      "description": "Create and verify a production build.",
+      "requires": [{ "node_id": "prepare" }]
+    },
+    {
+      "id": "release",
+      "title": "Release the application",
+      "description": "Publish the verified production build.",
+      "requires": [{ "node_id": "build" }]
+    }
+  ]
+}
