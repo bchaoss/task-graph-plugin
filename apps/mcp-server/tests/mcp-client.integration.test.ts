@@ -60,6 +60,14 @@ describe('MCP Server client integration', () => {
     for (const name of toolNames) {
       expect(result.tools.find(tool => tool.name === name)?.inputSchema).toBeDefined()
     }
+
+    const resource = await client!.readResource({ uri: resourceUri })
+    expect(resource.contents[0]).toMatchObject({
+      uri: resourceUri,
+      mimeType: 'text/html;profile=mcp-app',
+    })
+    expect(resource.contents[0]).toHaveProperty('text')
+    expect((resource.contents[0] as { text?: string }).text).toContain('<html')
   })
 
   it('calls render_task_graph and returns the validated document', async () => {
