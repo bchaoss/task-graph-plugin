@@ -1,0 +1,26 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "ignoreIssues": {
+    "packages/renderer-web/src/generated/**": ["unlisted", "unresolved"]
+  },
+  "rules": {
+    "unlisted": "error",
+    "unresolved": "error",
+    "binaries": "error",
+    "catalog": "off",
+    "catalogReferences": "off",
+    "cycles": "error",
+    "dependencies": "warn",
+    "devDependencies": "warn",
+    "optionalPeerDependencies": "off",
+    "duplicates": "off",
+    "enumMembers": "off",
+    "namespaceMembers": "off",
+    "exports": "off",
+    "files": "off",
+    "nsExports": "off",
+    "nsTypes": "off",
+    "subpaths": "off",
+    "types": "off"
+  }
+}
