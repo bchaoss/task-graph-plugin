@@ -29,7 +29,7 @@ The consumer owns the document and decides what each emitted event means in its 
 
 ## Interaction
 
-Click a node to include it in or remove it from the explicit selection. Required prerequisites are calculated by Graph Core and shown separately as inferred nodes. Confirming the selection emits the current Protocol Selection without executing it. Right-click or long-press a node to compare related steps, request a deeper breakdown, or reference the node. The description toggle is persisted in browser local storage and applies to subsequent graphs.
+Click a node to include it in or remove it from the explicit selection, or click a dependency edge to include both connected nodes. Required prerequisites are calculated by Graph Core and shown separately as inferred nodes. Confirming the selection emits the current Protocol Selection without executing it. Right-click or long-press a node to compare related steps, request a deeper breakdown, or reference the node. The description toggle is persisted in browser local storage and applies to subsequent graphs.
 
 ## Public events
 
