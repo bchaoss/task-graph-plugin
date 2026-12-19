@@ -614,3 +614,22 @@
   font-size: 11px;
   text-align: center;
 }
+
+
+.tg-canvas .vue-flow__edge {
+  cursor: pointer;
+}
+
+.tg-canvas .vue-flow__edge-path {
+  transition: stroke 140ms ease, stroke-width 140ms ease;
+  stroke-linecap: round;
+}
+
+.tg-canvas .vue-flow__edge:hover .vue-flow__edge-path {
+  stroke: #6f91b5;
+  stroke-width: 2px;
+}
+
+.tg-canvas .vue-flow__edge-interaction {
+  cursor: pointer;
+}
