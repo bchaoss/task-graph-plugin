@@ -79,6 +79,13 @@ describe('MCP Server client integration', () => {
     expect(result.isError).not.toBe(true)
     expect(getTextContent(result)).toContain('Rendered Task Graph: Deploy an application')
     expect(getStructuredContent<{ document: TaskGraphDocument }>(result).document).toEqual(validDocument)
+
+    const invalidResult = await client!.callTool({
+      name: 'render_task_graph',
+      arguments: { document: null },
+    })
+    expect(invalidResult.isError).toBe(true)
+    expect(getTextContent(invalidResult)).toContain('Cannot render an invalid TaskGraphDocument.')
   })
 
   it('calls validate_task_graph_document for valid and semantically invalid documents', async () => {
@@ -123,6 +130,16 @@ describe('MCP Server client integration', () => {
     expect(updated.semantic_change).toBe(true)
     expect(updated.document.task_graph.title).toBe('Deploy an application safely')
     expect(updated.document.task_graph.version).toBe(validDocument.task_graph.version + 1)
+
+    const invalidResult = await client!.callTool({
+      name: 'update_task_graph',
+      arguments: {
+        document: validDocument,
+        task_graph: { ...updatedTaskGraph, id: 'different-graph' },
+      },
+    })
+    expect(invalidResult.isError).toBe(true)
+    expect(getTextContent(invalidResult)).toContain('A Task Graph update cannot change the graph ID.')
   })
 
   it('calls update_task_selection and returns the new explicit selection', async () => {
@@ -137,6 +154,16 @@ describe('MCP Server client integration', () => {
 
     expect(result.isError).not.toBe(true)
     expect(updated.document.selection.selected_node_ids).toEqual(['prepare'])
+
+    const invalidResult = await client!.callTool({
+      name: 'update_task_selection',
+      arguments: {
+        document: validDocument,
+        selected_node_ids: ['missing-node'],
+      },
+    })
+    expect(invalidResult.isError).toBe(true)
+    expect(getTextContent(invalidResult)).toContain('Task selection update failed.')
   })
 
   it('calls get_execution_eligibility and confirms eligible execution without running tasks', async () => {
@@ -152,6 +179,18 @@ describe('MCP Server client integration', () => {
     expect(eligibility.globally_executable).toBe(true)
     expect(eligibility.locally_executable).toBe(true)
     expect(getTextContent(eligibilityResult)).toContain('no execution was started')
+
+    const emptySelectionDocument = structuredClone(validDocument)
+    emptySelectionDocument.selection.selected_node_ids = []
+    emptySelectionDocument.selection.inferred_node_ids = []
+    emptySelectionDocument.selection.or_choices = []
+    const blockedResult = await client!.callTool({
+      name: 'get_execution_eligibility',
+      arguments: { document: emptySelectionDocument },
+    })
+    const blockedEligibility = getStructuredContent<{ globally_executable: boolean, locally_executable: boolean }>(blockedResult)
+    expect(blockedEligibility.globally_executable).toBe(false)
+    expect(blockedEligibility.locally_executable).toBe(false)
 
     const confirmationResult = await client!.callTool({
       name: 'confirm_task_execution',
