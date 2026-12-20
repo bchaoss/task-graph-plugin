@@ -15,10 +15,16 @@ import {
 import schema from '../../../packages/protocol/schema/task-graph-document.schema.json'
 
 const RESOURCE_URI = 'ui://task-graph/renderer.html'
-const rendererHtmlPaths = [
-  resolve(process.cwd(), 'packages/adapter-mcp-apps/dist/index.html'),
-  fileURLToPath(new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url)),
-]
+const rendererHtmlPathFromCwd = resolve(process.cwd(), 'packages/adapter-mcp-apps/dist/index.html')
+
+function getModuleRelativeRendererHtmlPath(): string | undefined {
+  try {
+    return fileURLToPath(new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url))
+  }
+  catch {
+    return undefined
+  }
+}
 const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile<TaskGraphDocument>(schema)
 
 function protocolInputSchema<T>(
@@ -109,6 +115,11 @@ export function createTaskGraphServer(): McpServer {
     async () => {
       let html: string | undefined
       let lastError: unknown
+
+      const rendererHtmlPaths = [
+        rendererHtmlPathFromCwd,
+        getModuleRelativeRendererHtmlPath(),
+      ].filter((filePath): filePath is string => filePath !== undefined)
 
       for (const filePath of new Set(rendererHtmlPaths)) {
         try {
