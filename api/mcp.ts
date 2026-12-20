@@ -1,1 +1,1 @@
-export { handler as default } from '../apps/mcp-server/src/http'
+export { handler as default } from '../apps/mcp-server/dist/http.js'

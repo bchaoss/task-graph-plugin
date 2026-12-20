@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "build": "vite build --config vite.config.ts",
     "stdio": "tsx src/stdio.ts"
   },
   "dependencies": {
