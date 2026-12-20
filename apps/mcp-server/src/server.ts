@@ -1,5 +1,7 @@
 import type { TaskGraph, TaskGraphDocument } from '../../../packages/protocol/src'
 import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { registerAppResource, registerAppTool, RESOURCE_MIME_TYPE } from '@modelcontextprotocol/ext-apps/server'
 import { fromJsonSchema, McpServer } from '@modelcontextprotocol/server'
 import Ajv2020 from 'ajv/dist/2020.js'
@@ -13,7 +15,19 @@ import {
 import schema from '../../../packages/protocol/schema/task-graph-document.schema.json'
 
 const RESOURCE_URI = 'ui://task-graph/renderer.html'
-const rendererHtmlUrl = new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url)
+const rendererHtmlPathFromCwd = resolve(process.cwd(), 'packages/adapter-mcp-apps/dist/index.html')
+
+function getModuleRelativeRendererHtmlPaths(): string[] {
+  return ['../../../packages/adapter-mcp-apps/dist/index.html', '../../packages/adapter-mcp-apps/dist/index.html']
+    .flatMap((relativePath) => {
+      try {
+        return [fileURLToPath(new URL(relativePath, import.meta.url))]
+      }
+      catch {
+        return []
+      }
+    })
+}
 const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile<TaskGraphDocument>(schema)
 
 function protocolInputSchema<T>(
@@ -102,7 +116,28 @@ export function createTaskGraphServer(): McpServer {
     RESOURCE_URI,
     { mimeType: RESOURCE_MIME_TYPE },
     async () => {
-      const html = await readFile(rendererHtmlUrl, 'utf8')
+      let html: string | undefined
+      let lastError: unknown
+
+      const rendererHtmlPaths = [
+        rendererHtmlPathFromCwd,
+        ...getModuleRelativeRendererHtmlPaths(),
+      ]
+
+      for (const filePath of new Set(rendererHtmlPaths)) {
+        try {
+          html = await readFile(filePath, 'utf8')
+          break
+        }
+        catch (error) {
+          lastError = error
+          if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT'))
+            throw error
+        }
+      }
+
+      if (html === undefined)
+        throw lastError instanceof Error ? lastError : new Error('Task Graph renderer HTML was not found.')
       return {
         contents: [{ uri: RESOURCE_URI, mimeType: RESOURCE_MIME_TYPE, text: html }],
       }
