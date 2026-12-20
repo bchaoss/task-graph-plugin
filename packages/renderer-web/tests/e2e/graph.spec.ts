@@ -30,3 +30,30 @@ test('renders dependency edges between nodes', async ({ page }) => {
   await expect(edges.nth(0).locator('path').first()).toHaveAttribute('d', /\S+/)
   await expect(edges.nth(1).locator('path').first()).toHaveAttribute('d', /\S+/)
 })
+
+
+test('pans and zooms the graph canvas', async ({ page }) => {
+  await page.goto('/packages/renderer-web/tests/e2e/playground.html')
+
+  const canvas = page.locator('.tg-canvas')
+  const viewport = page.locator('.vue-flow__viewport')
+  await expect(viewport).toBeVisible()
+
+  const bounds = await canvas.boundingBox()
+  if (!bounds)
+    throw new Error('Graph canvas is not measurable')
+
+  const initialTransform = await viewport.evaluate(element => getComputedStyle(element).transform)
+  await page.mouse.move(bounds.x + 12, bounds.y + 12)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + 72, bounds.y + 52, { steps: 8 })
+  await page.mouse.up()
+  await expect.poll(() => viewport.evaluate(element => getComputedStyle(element).transform))
+    .not.toBe(initialTransform)
+
+  const pannedTransform = await viewport.evaluate(element => getComputedStyle(element).transform)
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  await page.mouse.wheel(0, -500)
+  await expect.poll(() => viewport.evaluate(element => getComputedStyle(element).transform))
+    .not.toBe(pannedTransform)
+})

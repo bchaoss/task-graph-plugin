@@ -244,6 +244,10 @@ function nodeCountLabel() {
           :fit-view-options="{ padding: '8%' }"
           :min-zoom="0.25"
           :max-zoom="1.8"
+          :pan-on-drag="true"
+          :zoom-on-scroll="true"
+          :zoom-on-pinch="true"
+          :prevent-scrolling="true"
         >
           <Controls position="bottom-right" />
 

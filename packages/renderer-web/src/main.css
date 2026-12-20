@@ -199,6 +199,11 @@
 
 .tg-canvas .vue-flow {
   background: transparent;
+  cursor: grab;
+}
+
+.tg-canvas .vue-flow:active {
+  cursor: grabbing;
 }
 
 /* stylelint-disable-next-line selector-class-pattern */
