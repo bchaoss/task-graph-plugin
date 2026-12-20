@@ -10,7 +10,9 @@ export default defineConfig({
       this.emitFile({
         type: 'asset',
         fileName: 'http.d.ts',
-        source: `import type { createMcpHandler } from '@modelcontextprotocol/server'\nexport declare const handler: ReturnType<typeof createMcpHandler>\n`,
+        source: `import type { createMcpHandler } from '@modelcontextprotocol/server'
+export declare const handler: ReturnType<typeof createMcpHandler>
+`,
       })
     },
   }],
