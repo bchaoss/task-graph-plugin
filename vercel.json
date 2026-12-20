@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build:adapter-mcp-apps && npm run build:mcp-server",
+  "outputDirectory": "packages/adapter-mcp-apps/dist",
+  "functions": {
+    "api/mcp.ts": {
+      "includeFiles": "packages/adapter-mcp-apps/dist/index.html"
+    }
+  }
+}
