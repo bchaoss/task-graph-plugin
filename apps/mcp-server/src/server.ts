@@ -17,13 +17,16 @@ import schema from '../../../packages/protocol/schema/task-graph-document.schema
 const RESOURCE_URI = 'ui://task-graph/renderer.html'
 const rendererHtmlPathFromCwd = resolve(process.cwd(), 'packages/adapter-mcp-apps/dist/index.html')
 
-function getModuleRelativeRendererHtmlPath(): string | undefined {
-  try {
-    return fileURLToPath(new URL('../../../packages/adapter-mcp-apps/dist/index.html', import.meta.url))
-  }
-  catch {
-    return undefined
-  }
+function getModuleRelativeRendererHtmlPaths(): string[] {
+  return ['../../../packages/adapter-mcp-apps/dist/index.html', '../../packages/adapter-mcp-apps/dist/index.html']
+    .flatMap((relativePath) => {
+      try {
+        return [fileURLToPath(new URL(relativePath, import.meta.url))]
+      }
+      catch {
+        return []
+      }
+    })
 }
 const validateShape = new Ajv2020({ allErrors: true, strict: false }).compile<TaskGraphDocument>(schema)
 
@@ -118,8 +121,8 @@ export function createTaskGraphServer(): McpServer {
 
       const rendererHtmlPaths = [
         rendererHtmlPathFromCwd,
-        getModuleRelativeRendererHtmlPath(),
-      ].filter((filePath): filePath is string => filePath !== undefined)
+        ...getModuleRelativeRendererHtmlPaths(),
+      ]
 
       for (const filePath of new Set(rendererHtmlPaths)) {
         try {
