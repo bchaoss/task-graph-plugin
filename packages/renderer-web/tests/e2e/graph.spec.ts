@@ -31,7 +31,6 @@ test('renders dependency edges between nodes', async ({ page }) => {
   await expect(edges.nth(1).locator('path').first()).toHaveAttribute('d', /\S+/)
 })
 
-
 test('pans and zooms the graph canvas', async ({ page }) => {
   await page.goto('/packages/renderer-web/tests/e2e/playground.html')
 
@@ -49,11 +48,13 @@ test('pans and zooms the graph canvas', async ({ page }) => {
   await page.mouse.move(bounds.x + 72, bounds.y + 52, { steps: 8 })
   await page.mouse.up()
   await expect.poll(() => viewport.evaluate(element => getComputedStyle(element).transform))
-    .not.toBe(initialTransform)
+    .not
+    .toBe(initialTransform)
 
   const pannedTransform = await viewport.evaluate(element => getComputedStyle(element).transform)
   await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
   await page.mouse.wheel(0, -500)
   await expect.poll(() => viewport.evaluate(element => getComputedStyle(element).transform))
-    .not.toBe(pannedTransform)
+    .not
+    .toBe(pannedTransform)
 })
