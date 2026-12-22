@@ -20,6 +20,7 @@ const Playground = defineComponent({
       },
     })
     const confirmation = ref('No selection confirmed')
+    const nodeAction = ref('No node action requested')
 
     return () => h('main', { class: 'playground' }, [
       h('h1', 'Renderer E2E playground'),
@@ -32,9 +33,16 @@ const Playground = defineComponent({
           'onSelectionConfirm': (selection: TaskGraphDocument['selection']) => {
             confirmation.value = `${selection.selected_node_ids.length} selected`
           },
+          'onNodeExpand': ({ node_id }: { node_id: string }) => {
+            nodeAction.value = `expand:${node_id}`
+          },
+          'onNodeReference': ({ node_id }: { node_id: string }) => {
+            nodeAction.value = `reference:${node_id}`
+          },
         }),
       }),
       h('output', { 'data-testid': 'confirmation-status' }, confirmation.value),
+      h('output', { 'data-testid': 'node-action-status' }, nodeAction.value),
     ])
   },
 })
