@@ -70,8 +70,8 @@ it('requires terminal reachability', () => {
     node('terminal'),
   ])
   const result = core.validateTaskGraph(cyclicComponent)
-  assert.ok(result.issues.some(issue => issue.code === 'dependency.no_terminal_node'))
   assert.ok(result.issues.some(issue => issue.code === 'dependency.no_terminal_path'))
+  assert.ok(result.issues.some(issue => issue.code === 'dependency.disconnected_graph'))
 })
 
 it('rejects duplicate node IDs', () => {
