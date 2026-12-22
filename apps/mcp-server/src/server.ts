@@ -98,7 +98,16 @@ export function createTaskGraphServer(): McpServer {
     'render_task_graph',
     {
       title: 'Render Task Graph',
-      description: 'Display a validated TaskGraphDocument as an interactive graph. This tool does not execute tasks.',
+      description: [
+        'Render a validated TaskGraphDocument as an interactive graph. This tool does not execute tasks.',
+        '',
+        'CRITICAL: Before calling this tool, you MUST send an assistant message containing the complete, valid TaskGraphDocument JSON so the document is preserved in the conversation history. Do not put the JSON only in this tool call.',
+        '',
+        'Format that assistant message as follows:',
+        '1. Start with a brief natural-language summary of the task breakdown.',
+        '2. At the very end, include the complete TaskGraphDocument as minified, single-line JSON in a fenced code block labeled json. Prefix the code block with the label taskgraph-state. Do not pretty-print, omit, truncate, or replace any fields with placeholders.',
+        '3. After sending that assistant message, call this tool with the exact same JSON object that you output. The tool call and its result do not replace the required assistant message.',
+      ].join('\\n'),
       inputSchema: protocolInputSchema<{ document: unknown }>({ document: documentProperty }, ['document']),
       _meta: { ui: { resourceUri: RESOURCE_URI } },
     },
