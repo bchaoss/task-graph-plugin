@@ -150,28 +150,22 @@ describe('task Graph Protocol JSON Schema', () => {
     expectValid(document)
   })
 
-  it('accepts multiple starting and terminal nodes in one connected graph', () => {
+  it('accepts multiple starting and terminal nodes', () => {
     const document = createDocument()
     document.task_graph.nodes = [
       { id: 'start-a', title: 'Start A', description: '' },
       { id: 'start-b', title: 'Start B', description: '' },
       {
-        id: 'middle',
-        title: 'Middle',
-        description: '',
-        requires: [{ node_id: 'start-a' }, { node_id: 'start-b' }],
-      },
-      {
         id: 'end-a',
         title: 'End A',
         description: '',
-        requires: [{ node_id: 'middle' }],
+        requires: [{ node_id: 'start-a' }],
       },
       {
         id: 'end-b',
         title: 'End B',
         description: '',
-        requires: [{ node_id: 'middle' }],
+        requires: [{ node_id: 'start-b' }],
       },
     ]
     document.selection.selected_node_ids = []
