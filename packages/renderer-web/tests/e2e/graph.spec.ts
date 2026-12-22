@@ -58,3 +58,25 @@ test('pans and zooms the graph canvas', async ({ page }) => {
     .not
     .toBe(pannedTransform)
 })
+
+test('runs all node context-menu actions', async ({ page }) => {
+  await page.goto('/packages/renderer-web/tests/e2e/playground.html')
+
+  const node = page.getByRole('button', {
+    name: 'Prepare the application, open step actions',
+  })
+
+  await node.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Compare related steps' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await expect(page.getByText('No other related steps at this level.')).toBeVisible()
+  await page.getByRole('button', { name: 'Done' }).click()
+
+  await node.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Break down this step' }).click()
+  await expect(page.getByTestId('node-action-status')).toHaveText('expand:prepare')
+
+  await node.click({ button: 'right' })
+  await page.getByRole('menuitem', { name: 'Reference this step' }).click()
+  await expect(page.getByTestId('node-action-status')).toHaveText('reference:prepare')
+})
