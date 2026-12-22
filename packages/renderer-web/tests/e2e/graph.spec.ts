@@ -59,24 +59,58 @@ test('pans and zooms the graph canvas', async ({ page }) => {
     .toBe(pannedTransform)
 })
 
-test('runs all node context-menu actions', async ({ page }) => {
+test('diagnoses node context-menu event and action dispatch', async ({ page }) => {
+  const pageErrors: string[] = []
+  page.on('pageerror', error => pageErrors.push(error.message))
+
   await page.goto('/packages/renderer-web/tests/e2e/playground.html')
 
-  const node = page.getByRole('button', {
-    name: 'Prepare the application, open step actions',
+  const node = page.locator('.tg-node-context').filter({
+    has: page.getByText('Prepare the application', { exact: true }),
+  })
+  await expect(node, 'Stage 1: the context-trigger wrapper must exist').toHaveCount(1)
+
+  await node.evaluate((element) => {
+    element.addEventListener('contextmenu', () => {
+      element.setAttribute('data-e2e-contextmenu-seen', 'true')
+    }, { once: true })
+  })
+  await node.click({ button: 'right' })
+
+  await expect(node, 'Stage 2: the native contextmenu event must reach MenuContextTrigger')
+    .toHaveAttribute('data-e2e-contextmenu-seen', 'true')
+
+  const menu = page.getByRole('menu')
+  await expect(menu, 'Stage 3: MenuContextTrigger must open the menu').toBeVisible()
+  await expect(menu.getByRole('menuitem'), 'Stage 4: all three menu actions must render')
+    .toHaveCount(3)
+
+  await test.step('Compare action reaches the renderer handler', async () => {
+    await menu.getByRole('menuitem', { name: 'Compare related steps' }).click()
+    await expect(page.getByRole('dialog'), 'Stage 5a: compare must open its dialog').toBeVisible()
+    await expect(page.getByText('No other related steps at this level.')).toBeVisible()
+    await page.getByRole('button', { name: 'Done' }).click()
   })
 
-  await node.click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Compare related steps' }).click()
-  await expect(page.getByRole('dialog')).toBeVisible()
-  await expect(page.getByText('No other related steps at this level.')).toBeVisible()
-  await page.getByRole('button', { name: 'Done' }).click()
+  await test.step('Expand action emits the node event', async () => {
+    await node.click({ button: 'right' })
+    await expect(menu, 'Expand: context menu failed to reopen').toBeVisible()
+    await menu.getByRole('menuitem', { name: 'Break down this step' }).click()
+    await expect(
+      page.getByTestId('node-action-status'),
+      'Stage 5b: expand must emit nodeExpand with the selected node ID',
+    ).toHaveText('expand:prepare')
+  })
 
-  await node.click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Break down this step' }).click()
-  await expect(page.getByTestId('node-action-status')).toHaveText('expand:prepare')
+  await test.step('Reference action emits the node event', async () => {
+    await node.click({ button: 'right' })
+    await expect(menu, 'Reference: context menu failed to reopen').toBeVisible()
+    await menu.getByRole('menuitem', { name: 'Reference this step' }).click()
+    await expect(
+      page.getByTestId('node-action-status'),
+      'Stage 5c: reference must emit nodeReference with the selected node ID',
+    ).toHaveText('reference:prepare')
+  })
 
-  await node.click({ button: 'right' })
-  await page.getByRole('menuitem', { name: 'Reference this step' }).click()
-  await expect(page.getByTestId('node-action-status')).toHaveText('reference:prepare')
+  expect(pageErrors, 'Browser runtime errors occurred during the diagnostic').toEqual([])
 })
