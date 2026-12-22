@@ -24,7 +24,9 @@ Recommendations are optional suggestions stored on the Task Graph. Their node an
 
 A node's optional `requires` array is an implicit AND: every expression in the array must be satisfied. A `node_id` expression references a prerequisite node. An `any_of` expression is an OR group; one branch must be satisfied. Each branch has its own `requires` array, so nested AND/OR expressions are supported.
 
-The dependency expression is the only source of dependency truth. Rendered edges are derived from it and are not stored separately.
+The dependency expression is the only source of dependency truth. Rendered edges are derived from it and are not stored separately. For graph structure, an edge points from a prerequisite to the node that requires it. A terminal node is a node with no dependent nodes; it does not require a special node type.
+
+Every Task Graph must contain at least one node and at least one terminal node. Every node must be able to reach a terminal node by following dependency direction. The graph must also be weakly connected: if edge directions are ignored, every node must belong to the same connected component. Multiple starting nodes and multiple terminal nodes are allowed.
 
 ## Selection semantics
 
@@ -47,8 +49,11 @@ Any change to either bound version invalidates both execution confirmations. Glo
 
 The JSON Schema validates document shape. A semantic validator (implemented outside this package, in Graph Core) must additionally check:
 
+- The Task Graph contains at least one node.
 - Node IDs are unique and all dependency references resolve within the same graph.
 - The dependency graph is acyclic.
+- At least one terminal node exists, and every node can reach a terminal node by following dependency direction.
+- The graph is weakly connected when edge directions are ignored.
 - Expression IDs are unique within a target node and branch IDs are unique within an OR expression.
 - Selection node references and OR choices resolve to the current graph.
 - Selected and inferred node IDs do not overlap.
@@ -56,7 +61,7 @@ The JSON Schema validates document shape. A semantic validator (implemented outs
 - Recommendation references resolve to nodes and valid OR branches.
 - Confirmation bindings match the current graph and selection versions, and the corresponding execution eligibility has been established.
 
-The schema intentionally validates document shape and local field constraints only. It does not enforce uniqueness across node or expression collections, reference resolution, DAG structure, dependency satisfaction, selection completeness, or execution eligibility. Those checks belong to Graph Core. TypeScript types provide compile-time structure; the JSON Schema remains the runtime validation contract for exchanged JSON.
+The schema validates the non-empty `nodes` array and local field constraints. It does not enforce uniqueness across node or expression collections, reference resolution, DAG structure, terminal reachability, weak connectivity, dependency satisfaction, selection completeness, or execution eligibility. Those checks belong to Graph Core. TypeScript types provide compile-time structure; the JSON Schema remains the runtime validation contract for exchanged JSON.
 
 ## Scope
 
