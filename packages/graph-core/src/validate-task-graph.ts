@@ -2,11 +2,15 @@ import type { DependencyExpression } from '../../protocol/src/dependency-express
 import type { TaskGraph } from '../../protocol/src/task-graph'
 
 export type GraphValidationIssueCode
-  = | 'node.duplicate_id'
+  = | 'node.empty_graph'
+    | 'node.duplicate_id'
     | 'dependency.unresolved_reference'
     | 'dependency.duplicate_expression_id'
     | 'dependency.duplicate_branch_id'
     | 'dependency.cycle'
+    | 'dependency.no_terminal_node'
+    | 'dependency.no_terminal_path'
+    | 'dependency.disconnected_graph'
 
 export interface GraphValidationIssue {
   code: GraphValidationIssueCode
@@ -26,7 +30,18 @@ export interface GraphValidationResult {
 export function validateTaskGraph(graph: TaskGraph): GraphValidationResult {
   const issues: GraphValidationIssue[] = []
   const nodeIds = new Set<string>()
+  // Each node points to its prerequisites (the reverse of dependency direction).
   const adjacency = new Map<string, Set<string>>()
+  const undirected = new Map<string, Set<string>>()
+  const dependents = new Map<string, Set<string>>()
+
+  if (graph.nodes.length === 0) {
+    issues.push({
+      code: 'node.empty_graph',
+      message: 'A Task Graph must contain at least one node.',
+      path: 'task_graph.nodes',
+    })
+  }
 
   graph.nodes.forEach((node, index) => {
     if (nodeIds.has(node.id)) {
@@ -41,6 +56,8 @@ export function validateTaskGraph(graph: TaskGraph): GraphValidationResult {
     }
 
     adjacency.set(node.id, adjacency.get(node.id) ?? new Set<string>())
+    undirected.set(node.id, undirected.get(node.id) ?? new Set<string>())
+    dependents.set(node.id, dependents.get(node.id) ?? new Set<string>())
   })
 
   graph.nodes.forEach((node, nodeIndex) => {
@@ -61,6 +78,9 @@ export function validateTaskGraph(graph: TaskGraph): GraphValidationResult {
         }
 
         adjacency.get(node.id)?.add(expression.node_id)
+        undirected.get(node.id)?.add(expression.node_id)
+        undirected.get(expression.node_id)?.add(node.id)
+        dependents.get(expression.node_id)?.add(node.id)
         return
       }
 
@@ -145,6 +165,62 @@ export function validateTaskGraph(graph: TaskGraph): GraphValidationResult {
     visitNode(node.id)
     if (cycleReported)
       break
+  }
+
+  if (nodeIds.size > 0) {
+    const terminalNodeIds = [...nodeIds].filter(nodeId => (dependents.get(nodeId)?.size ?? 0) === 0)
+
+    if (terminalNodeIds.length === 0) {
+      issues.push({
+        code: 'dependency.no_terminal_node',
+        message: 'A Task Graph must contain at least one terminal node.',
+        path: 'task_graph.nodes',
+      })
+    }
+    else {
+      // Traverse from terminal nodes through prerequisites to ensure every node can reach one.
+      const reachesTerminal = new Set<string>()
+      const pending = [...terminalNodeIds]
+
+      while (pending.length > 0) {
+        const nodeId = pending.pop()!
+        if (reachesTerminal.has(nodeId))
+          continue
+
+        reachesTerminal.add(nodeId)
+        for (const prerequisiteId of adjacency.get(nodeId) ?? [])
+          pending.push(prerequisiteId)
+      }
+
+      if ([...nodeIds].some(nodeId => !reachesTerminal.has(nodeId))) {
+        issues.push({
+          code: 'dependency.no_terminal_path',
+          message: 'Every node must be able to reach a terminal node by following dependency direction.',
+          path: 'task_graph.nodes',
+        })
+      }
+    }
+
+    const connected = new Set<string>()
+    const pending = [nodeIds.values().next().value as string]
+
+    while (pending.length > 0) {
+      const nodeId = pending.pop()!
+      if (connected.has(nodeId))
+        continue
+
+      connected.add(nodeId)
+      for (const neighborId of undirected.get(nodeId) ?? [])
+        pending.push(neighborId)
+    }
+
+    if (connected.size !== nodeIds.size) {
+      issues.push({
+        code: 'dependency.disconnected_graph',
+        message: 'All nodes in a Task Graph must belong to one weakly connected component.',
+        path: 'task_graph.nodes',
+      })
+    }
   }
 
   return {
