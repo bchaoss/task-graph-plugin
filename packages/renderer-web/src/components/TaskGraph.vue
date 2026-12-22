@@ -400,14 +400,3 @@ function nodeCountLabel() {
     </Dialog>
   </section>
 </template>
-
-
-<style scoped>
-:deep(.vue-flow__pane::before) {
-  pointer-events: none;
-}
-
-:deep(.tg-node-context) {
-  pointer-events: auto;
-}
-</style>
