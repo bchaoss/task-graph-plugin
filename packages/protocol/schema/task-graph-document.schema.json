@@ -4,11 +4,15 @@
   "description": "A Task Graph and its current user selection.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["protocol_version", "task_graph", "selection"],
+  "required": [
+    "protocol_version",
+    "task_graph",
+    "selection"
+  ],
   "properties": {
     "protocol_version": {
       "type": "string",
-      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$"
+      "pattern": "^(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)\\\\.(0|[1-9][0-9]*)$"
     },
     "task_graph": {
       "$ref": "#/$defs/taskGraph"
@@ -21,7 +25,12 @@
     "taskGraph": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "version", "title", "nodes"],
+      "required": [
+        "id",
+        "version",
+        "title",
+        "nodes"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -39,6 +48,7 @@
         },
         "nodes": {
           "type": "array",
+          "minItems": 1,
           "items": {
             "$ref": "#/$defs/taskNode"
           }
@@ -60,7 +70,11 @@
     "taskNode": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "title", "description"],
+      "required": [
+        "id",
+        "title",
+        "description"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -104,7 +118,9 @@
     "nodeReference": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["node_id"],
+      "required": [
+        "node_id"
+      ],
       "properties": {
         "node_id": {
           "type": "string",
@@ -115,7 +131,10 @@
     "anyOfExpression": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["expression_id", "any_of"],
+      "required": [
+        "expression_id",
+        "any_of"
+      ],
       "properties": {
         "expression_id": {
           "type": "string",
@@ -133,7 +152,10 @@
     "dependencyBranch": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["branch_id", "requires"],
+      "required": [
+        "branch_id",
+        "requires"
+      ],
       "properties": {
         "branch_id": {
           "type": "string",
@@ -151,7 +173,10 @@
     "recommendation": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["id", "node_ids"],
+      "required": [
+        "id",
+        "node_ids"
+      ],
       "properties": {
         "id": {
           "type": "string",
@@ -186,7 +211,11 @@
     "orChoice": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["task_node_id", "expression_id", "branch_id"],
+      "required": [
+        "task_node_id",
+        "expression_id",
+        "branch_id"
+      ],
       "properties": {
         "task_node_id": {
           "type": "string",
@@ -263,7 +292,10 @@
     "confirmationBinding": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["task_graph_version", "selection_version"],
+      "required": [
+        "task_graph_version",
+        "selection_version"
+      ],
       "properties": {
         "task_graph_version": {
           "$ref": "#/$defs/version"
