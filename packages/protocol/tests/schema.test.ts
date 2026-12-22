@@ -150,22 +150,28 @@ describe('task Graph Protocol JSON Schema', () => {
     expectValid(document)
   })
 
-  it('accepts multiple starting and terminal nodes', () => {
+  it('accepts multiple starting and terminal nodes in one connected graph', () => {
     const document = createDocument()
     document.task_graph.nodes = [
       { id: 'start-a', title: 'Start A', description: '' },
       { id: 'start-b', title: 'Start B', description: '' },
       {
+        id: 'middle',
+        title: 'Middle',
+        description: '',
+        requires: [{ node_id: 'start-a' }, { node_id: 'start-b' }],
+      },
+      {
         id: 'end-a',
         title: 'End A',
         description: '',
-        requires: [{ node_id: 'start-a' }],
+        requires: [{ node_id: 'middle' }],
       },
       {
         id: 'end-b',
         title: 'End B',
         description: '',
-        requires: [{ node_id: 'start-b' }],
+        requires: [{ node_id: 'middle' }],
       },
     ]
     document.selection.selected_node_ids = []
@@ -173,6 +179,12 @@ describe('task Graph Protocol JSON Schema', () => {
     document.selection.or_choices = []
 
     expectValid(document)
+  })
+
+  it('rejects an empty graph', () => {
+    const document = createDocument()
+    document.task_graph.nodes = []
+    expectInvalid(document)
   })
 
   it('accepts a partial selection', () => {
