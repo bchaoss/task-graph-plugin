@@ -175,6 +175,12 @@ describe('task Graph Protocol JSON Schema', () => {
     expectValid(document)
   })
 
+  it('rejects an empty graph', () => {
+    const document = createDocument()
+    document.task_graph.nodes = []
+    expectInvalid(document)
+  })
+
   it('accepts a partial selection', () => {
     const document = createDocument()
     document.selection.selected_node_ids = ['prepare']

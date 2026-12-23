@@ -43,6 +43,37 @@ it('validates a valid DAG', () => {
   assert.equal(core.validateTaskGraph(graph([node('a'), node('b', [{ node_id: 'a' }])])).valid, true)
 })
 
+it('rejects an empty graph', () => {
+  assert.ok(core.validateTaskGraph(graph([])).issues.some(issue => issue.code === 'node.empty_graph'))
+})
+
+it('rejects disconnected components and isolated nodes', () => {
+  const disconnected = graph([node('a'), node('b', [{ node_id: 'a' }]), node('isolated')])
+  assert.ok(core.validateTaskGraph(disconnected).issues.some(issue => issue.code === 'dependency.disconnected_graph'))
+})
+
+it('accepts a weakly connected graph with multiple terminal nodes', () => {
+  const connected = graph([
+    node('start-a'),
+    node('start-b'),
+    node('middle', [{ node_id: 'start-a' }, { node_id: 'start-b' }]),
+    node('end-a', [{ node_id: 'middle' }]),
+    node('end-b', [{ node_id: 'middle' }]),
+  ])
+  assert.equal(core.validateTaskGraph(connected).valid, true)
+})
+
+it('requires terminal reachability', () => {
+  const cyclicComponent = graph([
+    node('a', [{ node_id: 'b' }]),
+    node('b', [{ node_id: 'a' }]),
+    node('terminal'),
+  ])
+  const result = core.validateTaskGraph(cyclicComponent)
+  assert.ok(result.issues.some(issue => issue.code === 'dependency.no_terminal_path'))
+  assert.ok(result.issues.some(issue => issue.code === 'dependency.disconnected_graph'))
+})
+
 it('rejects duplicate node IDs', () => {
   assert.ok(core.validateTaskGraph(graph([node('a'), node('a')])).issues.some(issue => issue.code === 'node.duplicate_id'))
 })
