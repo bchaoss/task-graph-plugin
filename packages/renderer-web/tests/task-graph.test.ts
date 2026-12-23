@@ -103,14 +103,16 @@ describe('taskGraphRenderer', () => {
     expect(wrapper.text()).not.toContain('Confirm selection')
   })
 
-  it('shows the empty state when the graph has no nodes', () => {
+  it('shows a validation error when the graph has no nodes', () => {
     const document = makeDocument()
     document.task_graph.nodes = []
     document.selection.selected_node_ids = []
 
     const wrapper = mountRenderer(document)
+    const alert = wrapper.get('[role="alert"]')
 
-    expect(wrapper.text()).toContain('No steps to display')
+    expect(alert.text()).toContain('This task graph cannot be displayed.')
+    expect(alert.text()).toContain('A Task Graph must contain at least one node.')
   })
 
   it('shows a validation error for an invalid document', () => {
